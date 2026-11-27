@@ -577,7 +577,7 @@ function buildHut(w){
 
 /* ---------- state ---------- */
 let dim='over'; // 'over' = home world, 'realm' = the Starfall Realm
-let flying=false,flew={once:false,high:false,ocean:false},boltHits=0,jamesOut=false,jamesBeaten=false,phantoms=0,malfoyOut=false,malfoyDown=false,duelWins=0,blockSeen=false;
+let flying=false,flew={once:false,high:false,ocean:false},boltHits=0,jamesOut=false,jamesBeaten=false,phantoms=0,malfoyOut=false,malfoyDown=false,duelWins=0,blockSeen=false,chill=0,shooed=0,demSeen=false,demHitSeen=false;
 let seed=4242,world=gen(seed),hero='girl',inv={},order=[],sel=0,got=new Set(),done=new Set(),placed=0,started=false,won=false,touchMode='mine',kills=0,bossDown=false,foes=[],fx=[],swing=0,atkCd=0,age=0,spawnT=0,played=0,shownAge=0;
 let ageBase=10; // age at the start of calendar year 1
 const heroAge=()=>ageBase+Math.floor(dayT/(DAY*125)); // one birthday per calendar year: 125 days, about 10 hours
@@ -600,7 +600,7 @@ function near(id){const cx=Math.floor(p.x+p.w/2),cy=Math.floor(p.y+p.h/2);for(le
 /* ---------- save ---------- */
 function b64(a){let s='';for(let i=0;i<a.length;i+=8192)s+=String.fromCharCode.apply(null,a.subarray(i,i+8192));return btoa(s)}
 function unb64(s){const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
-function save(){if(!started)return;try{localStorage.setItem(KEY,JSON.stringify({seed,hero,t:b64((dim==='over'?world:over).t),rt:(dim==='realm'?world:realm)?b64((dim==='realm'?world:realm).t):null,dim,overPos,wardenDown,drakeDown,star2:1,visitedRealm,inv,order,got:[...got],done:[...done],placed,won,kills,bossDown,played,hp:p.hp,school:1,L,lessonStart,companion,vexBeaten,pals:npcs.map(n=>[n.id,n.f,n.chatYear,n.home,n.resident]),town,magic:1,v6:1,v27:1,coins,outfit,outfits:[...outfits],dayT,lordDown,invWins,traded,chests,v7:1,v8:1,survived,disasterT,house,hpts,cupWins,sleptDorm,tl:npcs.filter(n=>n.lessons).map(n=>[n.id,n.L]),hw:npcs.filter(n=>n.hw).map(n=>[n.id,n.hw]),tamed:[...tamed],wildSeen:[...wildSeen],mp:p.mp,ageBase,learned:[...learned],food,flew,boltHits,jamesOut,jamesBeaten,malfoyOut,malfoyDown,duelWins,pots,seen,lordLives,lordLvl,lordBackT,phantoms,v9:1,p:{x:p.x,y:p.y}}))}catch(e){}}
+function save(){if(!started)return;try{localStorage.setItem(KEY,JSON.stringify({seed,hero,t:b64((dim==='over'?world:over).t),rt:(dim==='realm'?world:realm)?b64((dim==='realm'?world:realm).t):null,dim,overPos,wardenDown,drakeDown,star2:1,visitedRealm,inv,order,got:[...got],done:[...done],placed,won,kills,bossDown,played,hp:p.hp,school:1,L,lessonStart,companion,vexBeaten,pals:npcs.map(n=>[n.id,n.f,n.chatYear,n.home,n.resident]),town,magic:1,v6:1,v27:1,coins,outfit,outfits:[...outfits],dayT,lordDown,invWins,traded,chests,v7:1,v8:1,survived,disasterT,house,hpts,cupWins,sleptDorm,tl:npcs.filter(n=>n.lessons).map(n=>[n.id,n.L]),hw:npcs.filter(n=>n.hw).map(n=>[n.id,n.hw]),tamed:[...tamed],wildSeen:[...wildSeen],mp:p.mp,ageBase,learned:[...learned],food,flew,boltHits,jamesOut,jamesBeaten,malfoyOut,malfoyDown,duelWins,shooed,pots,seen,lordLives,lordLvl,lordBackT,phantoms,v9:1,p:{x:p.x,y:p.y}}))}catch(e){}}
 function readSave(){try{const s=JSON.parse(localStorage.getItem(KEY));return s&&s.t?s:null}catch(e){return null}}
 const widen=(w,t)=>{for(let y=0;y<H;y++)w.t.set(t.subarray(y*RW,y*RW+RW),y*W)}; // a save from the 640-wide world
 function load(s){seed=s.seed;world=gen(seed);const t=unb64(s.t);if(t.length===world.t.length)world.t=t;else if(t.length===RW*H){widen(world,t);buildBridge(world)}
@@ -616,7 +616,7 @@ function load(s){seed=s.seed;world=gen(seed);const t=unb64(s.t);if(t.length===wo
   if(s.jamesOut)npcs.push(mkNPC(NICOLIST));phantoms=s.phantoms||0;
   for(const [id,l] of s.tl||[]){const n=npcById(id);if(n)n.L=l}
   for(const [id,h] of s.hw||[]){const n=npcById(id);if(n)n.hw=h}hwW=-1;
-  flew=s.flew||{once:false,high:false,ocean:false};boltHits=s.boltHits||0;jamesOut=!!s.jamesOut;jamesBeaten=!!s.jamesBeaten;pots=s.pots||{};flying=false;learned=new Set(s.learned||[]);shieldT=0;if(jamesOut)npcs=npcs.filter(n=>n.id!=='james');malfoyOut=!!s.malfoyOut;malfoyDown=!!s.malfoyDown;duelWins=s.duelWins||0;if(malfoyOut)npcs=npcs.filter(n=>n.id!=='lucus');
+  flew=s.flew||{once:false,high:false,ocean:false};boltHits=s.boltHits||0;jamesOut=!!s.jamesOut;jamesBeaten=!!s.jamesBeaten;pots=s.pots||{};flying=false;learned=new Set(s.learned||[]);shieldT=0;if(jamesOut)npcs=npcs.filter(n=>n.id!=='james');malfoyOut=!!s.malfoyOut;malfoyDown=!!s.malfoyDown;duelWins=s.duelWins||0;shooed=s.shooed||0;if(malfoyOut)npcs=npcs.filter(n=>n.id!=='lucus');
   for(const [id,f,c,home,res] of s.pals||[]){const n=npcById(id);if(n){n.f=f;n.chatYear=c;if(res&&town){n.resident=true;n.home=home;n.x=home;n.y=town.y-1.8}}}
   const c=companion&&npcById(companion);if(c){c.x=p.x;c.y=p.y}
   if(!s.magic)plantMoonflowers(world,Math.random); // saves from before magic existed
@@ -645,6 +645,7 @@ const QUESTS=[
   {id:'rival',t:'Beat your rival Vex in a duel',ok:()=>vexBeaten},
   {id:'duel',t:'Win a practice duel against Professor Malfoy',ok:()=>duelWins>0||malfoyDown},
   {id:'real',t:'Defeat the real Dark Lord',ok:()=>malfoyDown},
+  {id:'demenor',t:'Shoo away a Demenor with the Silver Axolotl spell',ok:()=>shooed>0},
   {id:'spick',t:'Make a stone pickaxe',ok:()=>got.has(STONEPICK)},
   {id:'peak',t:'Stand on the snowy summit (east)',ok:()=>feet()===SNOW},
   {id:'desert',t:'Cross the bridge over the eastern sea to the Sunscorch Desert',ok:()=>seen.desert},
@@ -859,7 +860,7 @@ function update(dt){
   const dir=(keys.a||keys.arrowleft?-1:0)+(keys.d||keys.arrowright?1:0);
   const inWater=get(Math.floor(p.x+p.w/2),Math.floor(p.y+p.h*.6))===WATER;
   headWater=get(Math.floor(p.x+p.w/2),Math.floor(p.y+.3))===WATER;
-  p.vx=dir*(inWater?(outfit==='suit'||tamed.has('penguin')?5.2:3.2):5)*(buff.speed>0?1.6:1)*(flying?1.6:1)*(starving()?.5:1)+p.kb;p.kb*=Math.pow(.02,dt);if(dir)p.face=dir;
+  p.vx=dir*(inWater?(outfit==='suit'||tamed.has('penguin')?5.2:3.2):5)*(buff.speed>0?1.6:1)*(flying?1.6:1)*(starving()?.5:1)*(chill>0?.5:1)+p.kb;p.kb*=Math.pow(.02,dt);if(dir)p.face=dir;
   p.walk=dir&&p.ground?p.walk+dt*12:0;
   const fl=p.floatT>0;p.vy+=(inWater?9:fl?8:30)*dt;p.vy=Math.min(p.vy,inWater?3:fl?2.5:20);
   const jump=keys.w||keys.arrowup||keys[' '];
@@ -934,7 +935,7 @@ const NPC_DEFS=[
     intro:'Welcome to Potions. I am Professor Adem James, head of Stonehorn. Do not touch anything on my desk. ',doneLine:'You are a fine potion-maker. Now run along.',lessons:[
     {ask:'Lesson one: brew a healing potion and bring it to me. You need a worm skin and a herb. Scoop water with a glass bottle, pour it in the cauldron right here, throw in the ingredients and wait 3 minutes.',need:()=>inv[POT_HEAL]>=1,take:{[POT_HEAL]:1},reward:[[WORMSKIN,2]],coins:10,done:'Perfectly brewed. Take two worm skins and 10 coins.'},
     {ask:'Lesson two: bring me 3 glow mushrooms from the caves.',need:()=>(inv[MUSHROOM]||0)>=3,take:{[MUSHROOM]:3},reward:[[POT_STR,1],[POT_SPEED,1]],done:'Good mushrooms. Here are two of my best potions.'}]},
-  {id:'bosco',name:'Professor Bosco',teacher:true,teaches:['Stun','Burn','Knockback','Banish'],subject:'Spells',hoh:'dusk',home:WX+36,fl:1,look:{skin:'#8d5a3b',hair:'#2a1a12',shirt:'#4a3a9a',pants:'#4a3a9a',hat:'wizard',hatC:'#7a5ab8',beard:true},
+  {id:'bosco',name:'Professor Bosco',teacher:true,teaches:['Stun','Burn','Knockback','Banish','Silver Axolotl'],subject:'Spells',hoh:'dusk',home:WX+36,fl:1,look:{skin:'#8d5a3b',hair:'#2a1a12',shirt:'#4a3a9a',pants:'#4a3a9a',hat:'wizard',hatC:'#7a5ab8',beard:true},
     intro:'Welcome to Spells! I am Professor Bosco, head of Duskbloom. A spell is no good if you cannot aim it. ',doneLine:'Your magic is strong and your aim is true. Use it to protect others.',lessons:[
     {ask:'Lesson one: craft a magic wand from sticks and moon petals, then show it to me.',need:()=>inv[WAND],reward:[[MOONPETAL,3]],coins:10,done:'A fine wand! Take these moon petals.'},
     {ask:'Lesson two: aim! Hit villains 5 times with your spark bolt. Point your mouse at a villain and press Q.',need:()=>boltHits>=5,reward:[[POT_STR,1]],coins:15,done:'Bullseye! Great aiming. Take this strength potion.'},
@@ -1141,6 +1142,7 @@ const SPELLS=[
   {name:'Banish',cost:8,petals:6,bolt:'banish',col:'#e6c8ff',desc:'A bolt with a 1 in 4 chance to make a villain vanish at once. Bosses are too strong for it.'},
   {name:'Shield',cost:7,petals:3,desc:'A magic bubble that blocks all harm for 8 seconds.'},
   {name:'Knockback',cost:4,petals:2,desc:'A blast of wind that throws nearby villains far away.'},
+  {name:'Silver Axolotl',cost:6,petals:5,bolt:'axolotl',col:'#dfe6ee',desc:'A silver axolotl swims out of your wand, hunts down Demenors and claws at them until they flee. It does nothing to other villains.'},
 ];
 SPELLS.forEach(s=>{if(!s.know)s.know=()=>inv[WAND]&&learned.has(s.name)});
 let spellIdx=0,bolts=[],creatures=[],tamed=new Set(),wildSeen=new Set(),foxT=0,lastPointer='mouse';
@@ -1163,7 +1165,7 @@ function cast(){
   if(s.name==='Spark bolt'||s.bolt){
     let dx=p.face,dy=0;
     if(lastPointer==='mouse'&&mouse.in){dx=(mouse.x+cam.x)/TS-cx;dy=(mouse.y+cam.y)/TS-cy;const l=Math.hypot(dx,dy)||1;dx/=l;dy/=l;p.face=Math.sign(dx)||p.face}
-    bolts.push({x:cx,y:cy,vx:dx*16,vy:dy*16,life:.9,sp:s.bolt,col:s.col});
+    const ax=s.bolt==='axolotl';bolts.push({x:cx,y:cy,vx:dx*(ax?9:16),vy:dy*(ax?9:16),life:ax?3.5:.9,sp:s.bolt,col:s.col,ghost:ax?99:0}); // the axolotl swims slower, lives longer and passes through walls
   }else if(s.name==='Shield'){shieldT=8;sparkle(cx,cy,['#7ff0ff','#ffffff'],20);toast('A magic shield surrounds you!')
   }else if(s.name==='Knockback'){
     for(const f of foes){const dx=f.x+f.w/2-cx,dy=f.y+f.h/2-cy;if(Math.hypot(dx,dy)<6){f.kb=(Math.sign(dx)||p.face)*(BOSSES.has(f.kind)||f.kind==='giant'?6:18);if(f.kind!=='warden')f.vy=-7;f.hp-=1;f.flash=.15;if(f.hp<=0)defeat(f)}}
@@ -1211,17 +1213,21 @@ function magic(dt){
   p.mp=Math.min(p.mpMax,p.mp+dt*.8*(house==='dusk'?2:1));if(shieldT>0){shieldT-=dt;if(shieldT<=0)toast('Your shield fades away.')}p.floatT=Math.max(0,p.floatT-dt);
   $('mpBar').style.width=(100*p.mp/p.mpMax)+'%';
   for(const b of bolts){
+    if(b.sp==='axolotl'){let g=null,bd=14;for(const f of foes)if(f.kind==='demenor'){const q=Math.hypot(f.x+f.w/2-b.x,f.y+f.h/2-b.y);if(q<bd){bd=q;g=f}}
+      if(g){const dx=g.x+g.w/2-b.x,dy=g.y+g.h/2-b.y,l=bd||1,k=Math.min(1,dt*5);b.vx+=(dx/l*11-b.vx)*k;b.vy+=(dy/l*11-b.vy)*k}} // it hunts the nearest Demenor
     b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;
     if(Math.random()<.6)fx.push({x:b.x,y:b.y,vx:0,vy:0,life:.25,col:b.col||'#bfe6ff'});
     b.ghost=(b.ghost||0)-dt;
     if(b.ghost<=0&&solid(Math.floor(b.x),Math.floor(b.y))){b.life=0;sparkle(b.x,b.y,['#bfe6ff'],6);continue}
-    for(const f of foes)if(b.life>0&&b.x>f.x&&b.x<f.x+f.w&&b.y>f.y&&b.y<f.y+f.h){
+    for(const f of foes)if(b.life>0&&b.x>f.x-.2&&b.x<f.x+f.w+.2&&b.y>f.y-.2&&b.y<f.y+f.h+.2){
+      if(b.sp==='axolotl'){if(f.kind==='demenor'){b.life=0;shoo(f)}continue} // only Demenors feel its claws
+      if(f.kind==='demenor')continue; // every other spell passes straight through
       const k=b.sp,big=BOSSES.has(f.kind);
-      b.life=0;boltHits++;f.hp-=(b.dmg||(k?1:3))*(buff.str>0?2:1)*(starving()?.25:1);f.flash=.15;f.kb=Math.sign(b.vx)*(f.kind==='boss'?2:7);sparkle(b.x,b.y,[b.col||'#bfe6ff','#ffffff'],10);
+      b.life=0;boltHits++;f.hp-=(b.dmg||(k?1:3))*(buff.str>0?2:1)*(starving()?.25:1)*(chill>0?.5:1);f.flash=.15;f.kb=Math.sign(b.vx)*(f.kind==='boss'?2:7);sparkle(b.x,b.y,[b.col||'#bfe6ff','#ffffff'],10);
       if(k==='stun'){f.stun=big?1:3;f.kb=0}
       if(k==='burn'){f.burn=4;f.burnT=0}
       if(k==='disarm')f.disarm=big?3:8;
-      if(k==='banish'){if(big)toast('This villain is too powerful to banish!');else if(Math.random()<.25){f.hp=0;toast('Banished! The villain vanishes in a flash of light.')}}
+      if(k==='banish'){if(big||f.kind==='demenor')toast('This villain is too powerful to banish!');else if(Math.random()<.25){f.hp=0;toast('Banished! The villain vanishes in a flash of light.')}}
       if(f.hp<=0)defeat(f);
     }
   }
@@ -1251,7 +1257,7 @@ function magic(dt){
   }
 }
 function drawCreatures(t,sea=false){ // sea: the second pass that draws sea animals on top of the water
-  if(!sea)for(const b of bolts){const x=b.x*TS-cam.x,y=b.y*TS-cam.y;ctx.globalAlpha=.4;ctx.fillStyle=b.col||'#96d2ff';ctx.beginPath();ctx.arc(x,y,9,0,7);ctx.fill();ctx.globalAlpha=1;ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(x,y,4,0,7);ctx.fill()}
+  if(!sea)for(const b of bolts){if(b.sp==='axolotl'){drawAxolotl(b,t);continue}const x=b.x*TS-cam.x,y=b.y*TS-cam.y;ctx.globalAlpha=.4;ctx.fillStyle=b.col||'#96d2ff';ctx.beginPath();ctx.arc(x,y,9,0,7);ctx.fill();ctx.globalAlpha=1;ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(x,y,4,0,7);ctx.fill()}
   const near=started?nearCreature(2.5):null;
   ctx.textAlign='center';ctx.font='12px "Pixelify Sans", monospace';
   for(const c of creatures){
@@ -1322,7 +1328,7 @@ function drawCreatures(t,sea=false){ // sea: the second pass that draws sea anim
 
 /* ---------- villains & battles ---------- */
 const BOSSX=505;
-const FOES={goblin:{w:.7,h:1.4,hp:4,dmg:1,spd:2.6},bat:{w:.8,h:.6,hp:3,dmg:1,spd:3.2},boss:{w:1.6,h:2.6,hp:40,dmg:2,spd:1.9},rival:{w:.6,h:1.7,hp:12,dmg:1,spd:3},wisp:{w:.6,h:.6,hp:4,dmg:1,spd:3.5},voidling:{w:.8,h:1,hp:6,dmg:2,spd:2.4},warden:{w:2.2,h:2.2,hp:60,dmg:3,spd:1.8},shade:{w:.6,h:1.8,hp:8,dmg:2,spd:3.2},giant:{w:1.5,h:3.2,hp:30,dmg:3,spd:1.4},worm:{w:1.2,h:.5,hp:3,dmg:1,spd:1.1},lord:{w:1.1,h:3,hp:80,dmg:3,spd:2.2},traitor:{w:.6,h:1.7,hp:16,dmg:2,spd:3},mummy:{w:.6,h:1.8,hp:10,dmg:2,spd:2.1},yeti:{w:1.4,h:3,hp:34,dmg:3,spd:1.8},phantom:{w:.8,h:1.3,hp:6,dmg:1,spd:2.2},duelist:{w:.6,h:1.7,hp:30,dmg:1,spd:3.6},malfoy:{w:.6,h:1.7,hp:140,dmg:3,spd:3.8},golem:{w:1.3,h:2.4,hp:28,dmg:3,spd:1.5},moth:{w:.8,h:.7,hp:5,dmg:1,spd:3.8},drake:{w:4.4,h:2.2,hp:90,dmg:3,spd:2.6}};
+const FOES={goblin:{w:.7,h:1.4,hp:4,dmg:1,spd:2.6},bat:{w:.8,h:.6,hp:3,dmg:1,spd:3.2},boss:{w:1.6,h:2.6,hp:40,dmg:2,spd:1.9},rival:{w:.6,h:1.7,hp:12,dmg:1,spd:3},wisp:{w:.6,h:.6,hp:4,dmg:1,spd:3.5},voidling:{w:.8,h:1,hp:6,dmg:2,spd:2.4},warden:{w:2.2,h:2.2,hp:60,dmg:3,spd:1.8},shade:{w:.6,h:1.8,hp:8,dmg:2,spd:3.2},giant:{w:1.5,h:3.2,hp:30,dmg:3,spd:1.4},worm:{w:1.2,h:.5,hp:3,dmg:1,spd:1.1},lord:{w:1.1,h:3,hp:80,dmg:3,spd:2.2},traitor:{w:.6,h:1.7,hp:16,dmg:2,spd:3},mummy:{w:.6,h:1.8,hp:10,dmg:2,spd:2.1},yeti:{w:1.4,h:3,hp:34,dmg:3,spd:1.8},phantom:{w:.8,h:1.3,hp:6,dmg:1,spd:2.2},demenor:{w:1,h:2,hp:999,dmg:0,spd:1.7},duelist:{w:.6,h:1.7,hp:30,dmg:1,spd:3.6},malfoy:{w:.6,h:1.7,hp:140,dmg:3,spd:3.8},golem:{w:1.3,h:2.4,hp:28,dmg:3,spd:1.5},moth:{w:.8,h:.7,hp:5,dmg:1,spd:3.8},drake:{w:4.4,h:2.2,hp:90,dmg:3,spd:2.6}};
 // feuds: some villains fight each other. The undead and the wild beasts hate the Dark Lord's goblins and shades, and the goblins fight back.
 const HATE={mummy:['goblin','shade'],phantom:['goblin','shade'],yeti:['goblin','mummy'],giant:['goblin','shade'],goblin:['mummy','phantom','yeti'],shade:['phantom','mummy'],golem:['voidling','wisp']};
 let feudSeen=false,lordFFSeen=false;
@@ -1336,7 +1342,7 @@ const armorName=id=>id===DARKARMOR?'dark armor':nameOf(id).toLowerCase();
 const ARMOR_UP=[LEATHER,IRONARMOR,CRYSTALARMOR,STARARMOR,DARKARMOR]; // the Dark Lord always wears the next one up from yours
 function weapon(){const h=WEAPONS[order[sel]];if(h)return h;let b=null;for(const id in WEAPONS)if(inv[id]&&WEAPONS[id].d&&(!b||WEAPONS[id].d>b.d))b=WEAPONS[id];return b||{d:1}}
 function armorWorn(){let b=0;for(const id in ARMORS)if(inv[id]&&(!b||ARMORS[id].def>ARMORS[b].def))b=+id;return b}
-const dmg=()=>((weapon().d||1)+(house==='ember'?1:0))*(buff.str>0?2:1)*(starving()?.25:1);
+const dmg=()=>((weapon().d||1)+(house==='ember'?1:0))*(buff.str>0?2:1)*(starving()?.25:1)*(chill>0?.5:1);
 const overlap=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
 function topSolid(x){for(let y=0;y<H;y++)if(solid(x,y)||get(x,y)===WATER)return y;return H-1}
 function sparkle(x,y,cols,n){for(let i=0;i<n;i++){const a=Math.random()*6.28,s=1+Math.random()*4;fx.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-2,life:.6+Math.random()*.5,col:cols[i%cols.length]})}}
@@ -1419,16 +1425,19 @@ function spawner(dt){
   if(foes.filter(f=>!f.raider&&f.kind!=='boss'&&f.kind!=='lord').length>=(isNight()?7:5))return;
   const side=Math.random()<.5?-1:1,x=Math.floor(p.x+side*(vw/TS/2+2+Math.random()*4));
   if(x<2||x>W-3||(x>172&&x<MX+32)||(x>FX-6&&x<FX+30)||Math.abs(x-OX)<13||(town&&count('tower')&&Math.abs(x-town.x)<28))return; // the starting meadow and the academy stay safe
+  if(isNight()&&Math.random()<.12&&foes.filter(f=>f.kind==='demenor').length<2){foes.push(makeFoe('demenor',x,p.y-3-Math.random()*3));return} // Demenors drift in at night
   if(p.y>world.surf[Math.floor(p.x)]+6){
     for(let k=0;k<12;k++){const y=Math.floor(p.y)+(Math.random()*16|0)-8;if(y>0&&get(x,y)===AIR&&world.bg[y*W+x]){foes.push(Math.random()<.5&&solid(x,y+1)?makeFoe('worm',x-.1,y+.45):makeFoe('bat',x,y));return}}
   }else{const y=topSolid(x);if(get(x,y)!==WATER){const r=Math.random(),k=x>696&&x<842?(r<.55?'mummy':r<.7?'bat':'goblin'):x>842&&x<968?(r<.3?'yeti':r<.5?'bat':isNight()?'shade':'goblin'):isNight()&&r<.12?'phantom':isNight()&&r<.3?'shade':x>270&&x<440&&r>.9?'giant':r<.2?'bat':'goblin';foes.push(makeFoe(k,x+.15,y-FOES[k].h-.05))}}
 }
 function combat(dt){
   spawner(dt);
-  atkCd=Math.max(0,atkCd-dt);swing=Math.max(0,swing-dt);p.inv=Math.max(0,p.inv-dt);
+  atkCd=Math.max(0,atkCd-dt);chill=Math.max(0,chill-dt);if(chill>0&&!demSeen){demSeen=true;toast('A Demenor drifts close and the air turns icy. You feel slow and weak! Your hits do half damage. Only the Silver Axolotl spell can shoo it away.')}swing=Math.max(0,swing-dt);p.inv=Math.max(0,p.inv-dt);
   p.hurtT+=dt;if(p.hurtT>6&&p.hp<p.max&&!starving()){p.hurtT=4;p.hp++;renderHP()}
   for(const f of foes){
     f.t+=dt;f.flash=Math.max(0,f.flash-dt);f.cd=Math.max(0,f.cd-dt);f.disarm=Math.max(0,(f.disarm||0)-dt);
+    if(f.kind==='demenor'&&!f.shoo){if(f.hp<f.max&&!demHitSeen){demHitSeen=true;toast('Your attack passes right through the Demenor! Nothing can hurt it. Only the Silver Axolotl spell can shoo it away. Professor Bosco teaches it.')}
+      f.hp=f.max;f.stun=0;f.burn=0;f.disarm=0;f.flash=0} // nothing hurts or stops a Demenor
     if(f.burn>0){f.burn-=dt;f.burnT+=dt;if(Math.random()<.5)fx.push({x:f.x+Math.random()*f.w,y:f.y+Math.random()*f.h,vx:0,vy:-2,life:.4,col:Math.random()<.5?'#ff8a2e':'#ffd34d'});if(f.burnT>=1){f.burnT=0;f.hp-=1;f.flash=.1;if(f.hp<=0){defeat(f);continue}}}
     if(f.kind==='duelist'||f.kind==='malfoy'){ // an excellent dueler blocks about a third of your hits
       if(f.lastHp!==undefined&&f.hp<f.lastHp&&f.hp>0&&Math.random()<.35){f.hp=f.lastHp;sparkle(f.x+f.w/2,f.y+f.h/2,['#7ff0ff','#ffffff'],12);
@@ -1441,7 +1450,7 @@ function combat(dt){
     if(tg!==p&&f.cd===0&&Math.abs(dx)<(f.w+tg.w)/2+.5&&Math.abs(dy)<(f.h+tg.h)/2+.2){f.cd=.9;foeHit(tg,f.dmg,Math.sign(dx)||1);sparkle(tg.x+tg.w/2,tg.y+tg.h/2,['#ffffff','#ffd34d'],5);
       if(!feudSeen&&Math.abs(f.x-p.x)<vw/TS/2){feudSeen=true;toast(`Look! The ${f.kind} is fighting the ${tg.kind}! Some villains hate each other.`)}}
     if(Math.abs(dx)>.2)f.face=Math.sign(dx);
-    if(f.kind==='bat'||f.kind==='wisp'||f.kind==='warden'||f.kind==='phantom'||f.kind==='moth'||f.kind==='drake'){
+    if(f.kind==='bat'||f.kind==='wisp'||f.kind==='warden'||f.kind==='phantom'||f.kind==='moth'||f.kind==='drake'||f.kind==='demenor'){
       f.vx=(chase?Math.sign(dx)*f.spd:Math.sin(f.t)*1.5)+f.kb;
       f.vy=chase?Math.sign(dy)*f.spd*.6+Math.sin(f.t*6)*1.5:Math.cos(f.t*1.3);
       if(f.kind==='warden'){f.cast=(f.cast??1.5)-dt;if(f.cast<=0&&d<18&&!f.disarm){f.cast=1.8;const l=d||1;for(const a of [-.3,0,.3]){const c=Math.cos(a),sn=Math.sin(a),vx=dx/l*8,vy=dy/l*8;shots.push({x:f.x+f.w/2,y:f.y+f.h/2,vx:vx*c-vy*sn,vy:vx*sn+vy*c,life:3})}}}
@@ -1464,7 +1473,8 @@ function combat(dt){
       }
     }
     f.kb*=Math.pow(.05,dt);f.bumped=false;
-    if(f.kind==='phantom'){f.x+=f.vx*dt;f.y+=f.vy*dt}else physics(f,dt); // phantoms float through walls
+    if(f.kind==='phantom'||f.kind==='demenor'){f.x+=f.vx*dt;f.y+=f.vy*dt}else physics(f,dt); // phantoms float through walls
+    if(f.kind==='demenor'){if(Math.hypot(f.x+f.w/2-p.x-p.w/2,f.y+f.h/2-p.y-p.h/2)<4){chill=2.5;if(Math.random()<dt*6)fx.push({x:p.x+Math.random()*p.w,y:p.y+Math.random()*p.h,vx:0,vy:-.5,life:.6,col:'#c8d8e8'})}continue} // no damage: it drains you
     if(overlap(f,p)&&!f.disarm)hurt(f.dmg,Math.sign(p.x-f.x)||1);
   }
   foes=foes.filter(f=>f.hp>0);
@@ -1504,6 +1514,7 @@ function drawCombat(){
     if(sx<-80||sx>vw+80||sy<-80||sy>vh+80)continue;
     if(f.kind==='wisp')drawWisp(sx,sy,w,h,f.t);
     else if(f.kind==='phantom')drawPhantom(sx,sy,w,h,f.t,f.face);
+    else if(f.kind==='demenor')drawDemenor(sx,sy,w,h,f.t,f.face);
     else if(f.kind==='warden')drawWarden(f);
     else if(f.kind==='drake')drawDrake(f);
     else if(f.kind==='moth')drawMoth(sx,sy,w,h,f.t);
@@ -2112,6 +2123,29 @@ function drawPhantom(sx,sy,w,h,t,face){ // a sheet-shaped ghost with a wavy tail
   ctx.fillStyle='#1a2448';const ex=face*r*.2;ctx.fillRect(cx-r*.45+ex,top-2,4,6);ctx.fillRect(cx+r*.15+ex,top-2,4,6);
   ctx.beginPath();ctx.ellipse(cx+ex,top+9,3,4,0,0,7);ctx.fill();ctx.globalAlpha=1;
 }
+function drawDemenor(sx,sy,w,h,t,face){ // a tall hooded shape in a ragged cloak, floating, with a cold mist around it
+  const cx=sx+w/2,bob=Math.sin(t*1.5)*3;sy+=bob;
+  ctx.fillStyle='rgba(150,170,200,.16)';ctx.beginPath();ctx.arc(cx,sy+h*.45,w*1.4,0,7);ctx.fill();
+  ctx.fillStyle='#1a1c22';ctx.beginPath();ctx.moveTo(cx-w*.32,sy+h*.12);ctx.quadraticCurveTo(cx,sy-h*.08,cx+w*.32,sy+h*.12);ctx.lineTo(cx+w*.55,sy+h*.8);
+  for(let i=0;i<=6;i++){const x=cx+w*.55-i*w*.183;ctx.lineTo(x,sy+h*(i%2?.86:1)+Math.sin(t*5+i)*4)}ctx.lineTo(cx-w*.55,sy+h*.8);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#2c3038';ctx.fillRect(cx-w*.06,sy+h*.25,w*.12,h*.55);
+  ctx.fillStyle='#07080a';ctx.beginPath();ctx.ellipse(cx+face*w*.06,sy+h*.17,w*.18,h*.09,0,0,7);ctx.fill();
+  ctx.fillStyle='rgba(190,210,235,.55)';ctx.fillRect(cx+face*w*.06-w*.1,sy+h*.16,3,2);ctx.fillRect(cx+face*w*.06+w*.05,sy+h*.16,3,2);
+  ctx.strokeStyle='#8a8f96';ctx.lineWidth=2;const hx=cx+face*w*.5,hy=sy+h*.45;ctx.beginPath();for(let k=-1;k<=1;k++){ctx.moveTo(hx,hy);ctx.lineTo(hx+face*7,hy+k*4)}ctx.stroke(); // bony fingers reaching out
+}
+function drawAxolotl(b,t){ // the silver axolotl spell: swims through the air and slashes with its claws
+  const x=b.x*TS-cam.x,y=b.y*TS-cam.y,f=b.vx>=0?1:-1,wv=Math.sin(t/60)*3;
+  const g=ctx.createRadialGradient(x,y,0,x,y,26);g.addColorStop(0,'rgba(230,240,255,.55)');g.addColorStop(1,'rgba(230,240,255,0)');ctx.fillStyle=g;ctx.fillRect(x-26,y-26,52,52);
+  ctx.fillStyle='#dfe6ee';ctx.beginPath();ctx.ellipse(x-f*4,y,11,5,0,0,7);ctx.fill();
+  ctx.beginPath();ctx.moveTo(x-f*13,y);ctx.lineTo(x-f*24,y-4+wv);ctx.lineTo(x-f*22,y+3+wv);ctx.closePath();ctx.fill(); // tail
+  ctx.beginPath();ctx.arc(x+f*8,y-1,6,0,7);ctx.fill(); // head
+  ctx.strokeStyle='#f6d8ee';ctx.lineWidth=2;ctx.beginPath();for(const k of [-1,0,1]){ctx.moveTo(x+f*5,y-5);ctx.lineTo(x+f*(1-k*2),y-11+k)}ctx.stroke(); // frilly gills
+  ctx.fillStyle='#1c2430';ctx.fillRect(x+f*10-1,y-3,2,2);
+  ctx.strokeStyle='#ffffff';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x+f*2,y+4);ctx.lineTo(x+f*4,y+9);ctx.moveTo(x-f*8,y+4);ctx.lineTo(x-f*10,y+9);ctx.stroke(); // little legs
+  if(Math.floor(t/120)%2){ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=2;ctx.beginPath();for(const k of [-4,0,4]){ctx.moveTo(x+f*15,y-7+k);ctx.lineTo(x+f*22,y-2+k)}ctx.stroke()} // claw slashes
+}
+function shoo(f){f.shoo=true;f.hp=0;shooed++;chill=0;coins+=5;renderCoins();sparkle(f.x+f.w/2,f.y+f.h/2,['#dfe6ee','#ffffff','#f6d8ee'],30);
+  toast('The silver axolotl claws at the Demenor! It shrieks and flees into the night, and the cold lifts. +5 coins');checkQuests()}
 function drawMoth(sx,sy,w,h,t){
   const cx=sx+w/2,cy=sy+h/2,fl=.35+.65*Math.abs(Math.sin(t*12));
   ctx.fillStyle='rgba(255,154,230,.22)';ctx.beginPath();ctx.arc(cx,cy,w,0,7);ctx.fill();
@@ -2393,7 +2427,7 @@ function draw(t){
   for(const b of bombs)if(dim==='over')lights.push([b.x*TS-cam.x,b.y*TS-cam.y,TS*2.5,'rgba(255,120,40,.3)']);
   drawLight(dk,lights,y0,y1);
   if(dim==='over'){if(des>0){ctx.fillStyle=`rgba(255,170,70,${des*.06})`;ctx.fillRect(0,0,vw,vh)}if(ice>0){ctx.fillStyle=`rgba(150,205,255,${ice*.07})`;ctx.fillRect(0,0,vw,vh)}}
-  vignette();
+  vignette();if(chill>0){ctx.fillStyle=`rgba(140,160,190,${Math.min(.22,chill*.09)})`;ctx.fillRect(0,0,vw,vh)} // the cold of a Demenor
   const tg=target();
   if(started&&tg.ok&&!mining){ctx.strokeStyle='rgba(255,255,255,.65)';ctx.lineWidth=2;ctx.strokeRect(tg.tx*TS-cam.x+1,tg.ty*TS-cam.y+1,TS-2,TS-2)}
   const air=$('air');air.hidden=!started||p.breath>=maxAir()-.01;air.firstChild.style.width=(100*p.breath/maxAir())+'%';
@@ -2423,7 +2457,7 @@ function begin(){
   if(matchMedia('(pointer: coarse)').matches){$('tl').hidden=false;$('tr').hidden=false}
   p.breath=maxAir();ui();renderHP();renderAge();renderSpell();renderCoins();
 }
-$('newB').onclick=()=>{seed=Math.random()*1e9|0;world=gen(seed);inv={};order=[];got=new Set();done=new Set();placed=0;won=false;sel=0;kills=0;bossDown=false;foes=[];fx=[];age=0;played=0;shownAge=10;p.hp=p.max;npcs=makeNPCs();hwW=-1;malfoyOut=false;malfoyDown=false;duelWins=0;L=0;lessonStart=0;companion=null;vexBeaten=false;creatures=makeCreatures();tamed=new Set();wildSeen=new Set();bolts=[];town=null;villagers=[];coins=0;outfit=null;outfits=new Set();dayT=DAY*.1;lordDown=false;invWins=0;traded=false;invasion=null;shots=[];chests={};house=null;hpts={ember:0,tide:0,stone:0,gale:0,dusk:0};cupWins=0;sleptDorm=false;students=makeStudents();dim='over';realm=null;over=null;overPos=null;wardenDown=false;drakeDown=false;visitedRealm=false;portalCd=0;disasterT=240;pending=null;eruption=0;bombs=[];cooling=[];tsunami=null;survived=false;shake=0;buff={str:0,speed:0,sight:0};gobs=makeGobs();p.mp=p.mpMax;spellIdx=0;food=100;starveT=0;hungryWarned=false;foodShown=-1;ageBase=10;learned=new Set();shieldT=0;flying=false;flew={once:false,high:false,ocean:false};boltHits=0;jamesOut=false;jamesBeaten=false;pots={};seen={desert:false,frost:false,temple:false,icecave:false};lordLives=100;lordLvl=0;lordBackT=0;phantoms=0;spawn();begin();
+$('newB').onclick=()=>{seed=Math.random()*1e9|0;world=gen(seed);inv={};order=[];got=new Set();done=new Set();placed=0;won=false;sel=0;kills=0;bossDown=false;foes=[];fx=[];age=0;played=0;shownAge=10;p.hp=p.max;npcs=makeNPCs();hwW=-1;malfoyOut=false;malfoyDown=false;duelWins=0;shooed=0;chill=0;L=0;lessonStart=0;companion=null;vexBeaten=false;creatures=makeCreatures();tamed=new Set();wildSeen=new Set();bolts=[];town=null;villagers=[];coins=0;outfit=null;outfits=new Set();dayT=DAY*.1;lordDown=false;invWins=0;traded=false;invasion=null;shots=[];chests={};house=null;hpts={ember:0,tide:0,stone:0,gale:0,dusk:0};cupWins=0;sleptDorm=false;students=makeStudents();dim='over';realm=null;over=null;overPos=null;wardenDown=false;drakeDown=false;visitedRealm=false;portalCd=0;disasterT=240;pending=null;eruption=0;bombs=[];cooling=[];tsunami=null;survived=false;shake=0;buff={str:0,speed:0,sight:0};gobs=makeGobs();p.mp=p.mpMax;spellIdx=0;food=100;starveT=0;hungryWarned=false;foodShown=-1;ageBase=10;learned=new Set();shieldT=0;flying=false;flew={once:false,high:false,ocean:false};boltHits=0;jamesOut=false;jamesBeaten=false;pots={};seen={desert:false,frost:false,temple:false,icecave:false};lordLives=100;lordLvl=0;lordBackT=0;phantoms=0;spawn();begin();
   toast('Mountains to the east, ocean to the west. Start by chopping a tree!');save()};
 $('contB').onclick=()=>{load(saved);begin();toast('Welcome back!')};
 </script>
