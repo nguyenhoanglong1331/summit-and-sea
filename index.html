@@ -640,7 +640,7 @@ const QUESTS=[
   {id:'wand',t:'Craft a magic wand from moon petals',ok:()=>got.has(WAND)},
   {id:'tame',t:'Befriend a magical creature',ok:()=>tamed.size>=1},
   {id:'tame3',t:'Befriend 3 animals',ok:()=>tamed.size>=3,prog:()=>` (${tamed.size}/3)`},
-  {id:'tame6',t:'Befriend every animal that can be tamed (some are too wild)',ok:()=>tamed.size>=6,prog:()=>` (${tamed.size}/6)`},
+  {id:'tame6',t:'Befriend every animal that can be tamed (some are too wild)',ok:()=>tamed.size>=7,prog:()=>` (${tamed.size}/7)`},
   {id:'friend',t:'Make a good friend at the academy',ok:()=>npcs.some(n=>!n.teacher&&n.f>=2)},
   {id:'rival',t:'Beat your rival Vex in a duel',ok:()=>vexBeaten},
   {id:'duel',t:'Win a practice duel against Professor Malfoy',ok:()=>duelWins>0||malfoyDown},
@@ -947,11 +947,11 @@ const NPC_DEFS=[
   {id:'hagrid',name:'Joaquin Hagrid',teacher:true,big:true,hut:true,subject:'Care of Magical Creatures',home:HX+4,look:{skin:'#e0b08a',hair:'#3a2716',shirt:'#5a4632',pants:'#3a2a1a',belt:'#2a1a12',beard:true,long:true},
     intro:'Well hello there! I am Joaquin Hagrid, keeper of the grounds. I live here in my hut and I teach all about animals. Some animals can be your friends, and some are too wild. Both kinds deserve kindness. ',doneLine:'You know more about animals than anyone I ever taught. The animals of this land are lucky to have you!',lessons:[
     {ask:'Lesson one: make friends with any animal. Find out what it likes to eat and offer it some.',need:()=>tamed.size>=1,reward:[[APPLE,4]],coins:10,done:'Look at that! It trusts you already. Take these apples.'},
-    {ask:'Lesson two: some animals are too wild to tame. Go and say hello to 3 wild animals: the deer, the beach crab, the mountain goat, the sand lizard or the snow hare.',need:()=>wildSeen.size>=3,reward:[[MOONPETAL,3]],coins:15,done:'Good! Wild animals need space, and you gave it to them. Take these moon petals.'},
+    {ask:'Lesson two: some animals are too wild to tame. Go and say hello to 3 wild animals, like the deer, the beach crab, the mountain goat, the sand lizard, the snow hare, or the killer whale, dolphin and jellyfish in the western ocean.',need:()=>wildSeen.size>=3,reward:[[MOONPETAL,3]],coins:15,done:'Good! Wild animals need space, and you gave it to them. Take these moon petals.'},
     {ask:'Lesson three: animals get hungry too. Bring me 5 apples and 5 herbs to feed the animals in the meadow.',need:()=>(inv[APPLE]||0)>=5&&(inv[HERB]||0)>=5,take:{[APPLE]:5,[HERB]:5},reward:[[BREAD,3]],coins:20,done:'They will eat well tonight! Take some bread for yourself.'},
     {ask:'Lesson four: befriend 3 different animals.',need:()=>tamed.size>=3,reward:[[POT_SPEED,1]],coins:25,done:'Three friends! Take this swiftness potion so you can keep up with them.'},
-    {ask:'Lesson five: say hello to all 5 wild animals in the land.',need:()=>wildSeen.size>=5,reward:[[CRYSTALI,1]],coins:30,done:'You found every one of them! Take this crystal.'},
-    {ask:'Final lesson: befriend every animal that can be tamed. There are 6 of them.',need:()=>tamed.size>=6,reward:[[CRYSTALI,2]],coins:50,done:'Every single one! You are a true friend of the animals. I am so proud of you.'}]},
+    {ask:'Lesson five: say hello to all 8 wild animals, on land and in the sea.',need:()=>wildSeen.size>=8,reward:[[CRYSTALI,1]],coins:30,done:'You found every one of them! Take this crystal.'},
+    {ask:'Final lesson: befriend every animal that can be tamed. There are 7 of them, and one lives under the sea.',need:()=>tamed.size>=7,reward:[[CRYSTALI,2]],coins:50,done:'Every single one! You are a true friend of the animals. I am so proud of you.'}]},
   {id:'bellatrix',name:'Professor Bellatrix Vaolur',teacher:true,teaches:['Mending'],medic:true,home:WX+44,look:{skin:'#f3d1b3',hair:'#1c1c1c',shirt:'#ffffff',pants:'#cfe6f0',long:true,bow:'#e2574c'}},
 ];
 const LESSONS=[
@@ -986,7 +986,7 @@ const HW={
   james:[v=>bring(POT_HEAL,Math.min(v,6),'healing potions'),v=>bring(POT_STR,Math.min(v,6),'strength potions'),v=>bring(WORMSKIN,Math.min(1+v,15),'worm skins')],
   nicolist:[v=>bring(POT_SPEED,Math.min(v,6),'swiftness potions'),v=>bring(POT_SIGHT,Math.min(v,6),'night-sight potions'),v=>beat('phantoms',Math.min(v,15),`Defeat ${Math.min(v,15)} phantoms. They come out at night.`)],
   bosco:[v=>beat('boltHits',Math.min(4+3*v,60),`Hit villains ${Math.min(4+3*v,60)} times with your spark bolt.`),v=>bring(MOONPETAL,Math.min(2+v,15),'moon petals'),v=>beat('kills',Math.min(2+2*v,40),`Defeat ${Math.min(2+2*v,40)} villains.`)],
-  hagrid:[v=>bring(APPLE,Math.min(2+v,20),'apples for the animals'),v=>bring(HERB,Math.min(2+v,20),'herbs for the rabbits'),v=>bring(CACTUS,Math.min(v,12),'cactus for the camels'),v=>bring(ICE,Math.min(v,12),'ice for the penguins'),v=>bring(CORAL,Math.min(v,12),'coral for the turtles')],
+  hagrid:[v=>bring(CRYSTALI,Math.min(v,6),'crystals for the octopus'),v=>bring(APPLE,Math.min(2+v,20),'apples for the animals'),v=>bring(HERB,Math.min(2+v,20),'herbs for the rabbits'),v=>bring(CACTUS,Math.min(v,12),'cactus for the camels'),v=>bring(ICE,Math.min(v,12),'ice for the penguins'),v=>bring(CORAL,Math.min(v,12),'coral for the turtles')],
   albus:[v=>bring(SNOW,Math.min(3*v,30),'snow from the mountain tops'),v=>bring(CORAL,Math.min(1+v,15),'coral from the western ocean'),v=>bring(CACTUS,Math.min(v,12),'cactus from the Sunscorch Desert'),v=>bring(ICE,Math.min(v,12),'ice from Frostpeak'),v=>bring(STARSHARD,Math.min(v,10),'star shards from the Starfall Realm')],
 };
 function hwSync(n){const w=weekNo();if(!n.hw||n.hw.w!==w)n.hw={w,i:0,b:stat()}}
@@ -1181,11 +1181,15 @@ const CRE_DEFS=[
   {id:'rabbit',name:'Meadow rabbit',home:175,likes:HERB,w:.6,h:.6,perk:'You jump higher, like a rabbit.'},
   {id:'camel',name:'Desert camel',home:770,likes:CACTUS,w:1.6,h:1.5,perk:'You get hungry only half as fast.'},
   {id:'penguin',name:'Frost penguin',home:935,likes:ICE,w:.6,h:.9,perk:'You swim much faster.'},
+  {id:'octopus',name:'Reef octopus',home:35,likes:CRYSTALI,w:1,h:.9,swim:true,perk:'It finds sunken treasure for you. Octopuses love shiny things!'},
   // wild animals: they live in the world, but nobody can tame them
   {id:'deer',name:'Deer',home:186,w:1.1,h:1.1,wild:'The deer is too shy. It flicks its tail and bounds away.'},
   {id:'crab',name:'Beach crab',home:152,w:.8,h:.45,wild:'The crab snaps its claws at you. It does not want a friend!'},
   {id:'goat',name:'Mountain goat',home:365,w:.9,h:.9,wild:'The goat stamps its hooves. It likes to be alone on its mountain.'},
   {id:'lizard',name:'Sand lizard',home:740,w:1,h:.35,wild:'The sand lizard flicks its tongue and darts under a rock. It is far too wild to tame.'},
+  {id:'orca',name:'Killer whale',home:55,w:3.2,h:1.2,swim:true,range:32,lane:'mid',wild:'The killer whale swims a slow circle around you, then glides away into the deep. It is far too big and wild to tame.'},
+  {id:'dolphin',name:'Dolphin',home:85,w:1.8,h:.7,swim:true,range:16,lane:'top',wild:'The dolphin clicks and whistles and leaps over the waves. It is having too much fun to be tamed!'},
+  {id:'jelly',name:'Moon jellyfish',home:20,w:.7,h:1,swim:true,range:6,lane:'mid',wild:'The jellyfish just drifts along, glowing softly. Jellyfish do not have a brain, so it cannot be tamed.'},
   {id:'hare',name:'Snow hare',home:875,w:.6,h:.6,wild:'The snow hare is too quick and too wild. It hops away into the snow.'},
 ];
 function makeCreatures(){return CRE_DEFS.map(d=>{
@@ -1201,6 +1205,7 @@ function meet(c){
     toast(`You befriended the ${c.name.toLowerCase()}! ${c.perk}`);checkQuests();return}
   toast(`The ${c.name.toLowerCase()} watches you curiously. Maybe it would like some ${nameOf(c.likes).toLowerCase()}.`);
 }
+const OCTO_LOOT=[CORAL,CORAL,CORAL,CRYSTALI,STARSHARD,IRONBAR,POT_HEAL];let octoT=0;
 const FOX_LOOT=[COALI,COALI,IRON,IRON,MOONPETAL,MOONPETAL,STICK,CRYSTALI];
 function magic(dt){
   p.mp=Math.min(p.mpMax,p.mp+dt*.8*(house==='dusk'?2:1));if(shieldT>0){shieldT-=dt;if(shieldT<=0)toast('Your shield fades away.')}p.floatT=Math.max(0,p.floatT-dt);
@@ -1221,6 +1226,7 @@ function magic(dt){
     }
   }
   bolts=bolts.filter(b=>b.life>0);foes=foes.filter(f=>f.hp>0);
+  if(tamed.has('octopus')){octoT+=dt;if(octoT>45){octoT=0;const it=OCTO_LOOT[Math.random()*OCTO_LOOT.length|0];add(it,1);toast(`Your octopus found sunken treasure: ${nameOf(it).toLowerCase()}!`)}}
   if(tamed.has('fox')){foxT+=dt;if(foxT>40){foxT=0;const it=FOX_LOOT[Math.random()*FOX_LOOT.length|0];add(it,1);toast(`Your glimmer fox dug up ${nameOf(it).toLowerCase()}!`)}}
   for(const c of creatures){
     c.t+=dt;const mine=tamed.has(c.id);if(dim==='realm'&&!mine)continue;
@@ -1228,7 +1234,7 @@ function magic(dt){
       let tx,ty;
       if(mine){tx=p.x-p.face*(c.fly?1:2.2);ty=p.y-(c.fly?1.1:-.9)}
       else if(c.fly){tx=c.home+Math.sin(c.t*.6)*3;ty=topSolid(Math.floor(c.home))-3.5+Math.cos(c.t*1.7)*.6}
-      else{tx=c.home+Math.sin(c.t*.25)*8;ty=world.surf[c.home]-2.5+Math.sin(c.t*.7)*1.2}
+      else{const R2=c.range||8;tx=c.home+Math.sin(c.t*2/R2)*R2;ty=c.lane==='top'?SEA-.4+Math.sin(c.t*1.4)*1.5:c.lane==='mid'?(SEA+world.surf[c.home])/2+Math.sin(c.t*.5)*2.5:world.surf[c.home]-2.5+Math.sin(c.t*.7)*1.2} // lanes: seabed, middle of the sea, or leaping at the top
       const dx=tx-c.x;if(Math.abs(dx)>.05)c.face=Math.sign(dx);
       c.x+=dx*Math.min(1,dt*(mine?4:1.5));c.y+=(ty-c.y)*Math.min(1,dt*(mine?4:1.5));
     }else{
@@ -1244,12 +1250,13 @@ function magic(dt){
     if(c.magic&&Math.random()<dt*2)fx.push({x:c.x+Math.random()*c.w,y:c.y+Math.random()*c.h,vx:0,vy:-.6,life:.5,col:c.id==='fox'?'#7ff0ff':c.id==='owl'?'#ffffff':'#ffd34d'});
   }
 }
-function drawCreatures(t){
-  for(const b of bolts){const x=b.x*TS-cam.x,y=b.y*TS-cam.y;ctx.globalAlpha=.4;ctx.fillStyle=b.col||'#96d2ff';ctx.beginPath();ctx.arc(x,y,9,0,7);ctx.fill();ctx.globalAlpha=1;ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(x,y,4,0,7);ctx.fill()}
+function drawCreatures(t,sea=false){ // sea: the second pass that draws sea animals on top of the water
+  if(!sea)for(const b of bolts){const x=b.x*TS-cam.x,y=b.y*TS-cam.y;ctx.globalAlpha=.4;ctx.fillStyle=b.col||'#96d2ff';ctx.beginPath();ctx.arc(x,y,9,0,7);ctx.fill();ctx.globalAlpha=1;ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(x,y,4,0,7);ctx.fill()}
   const near=started?nearCreature(2.5):null;
   ctx.textAlign='center';ctx.font='12px "Pixelify Sans", monospace';
   for(const c of creatures){
     if(dim==='realm'&&!tamed.has(c.id))continue;
+    if(sea!==(dim==='over'&&!!c.swim&&get(Math.floor(c.x+c.w/2),Math.floor(c.y+c.h/2))===WATER))continue;
     const sx=c.x*TS-cam.x,sy=c.y*TS-cam.y,w=c.w*TS,h=c.h*TS,f=c.face;
     if(sx<-80||sx>vw+80||sy<-80||sy>vh+80)continue;
     const R=(x,y,ww,hh,col)=>{ctx.fillStyle=col;ctx.fillRect(Math.round(sx+(f>0?x:1-x-ww)*w),Math.round(sy+y*h),Math.ceil(ww*w),Math.ceil(hh*h))};
@@ -1266,6 +1273,22 @@ function drawCreatures(t){
       R(.12,.1,.76,.86,'#eef4fb');R(.15,0,.15,.15,'#cfe0f0');R(.7,0,.15,.15,'#cfe0f0');
       R(.25,.28,.18,.18,'#ffb02e');R(.57,.28,.18,.18,'#ffb02e');R(.31,.33,.07,.08,'#1c1c2a');R(.63,.33,.07,.08,'#1c1c2a');
       R(.45,.5,.1,.12,'#f2b632');R(.3,.7,.4,.06,'#cfe0f0');
+    }else if(c.id==='octopus'){
+      const wv=k=>Math.sin(c.t*4+k)*.07;
+      for(let k=0;k<4;k++)R(.1+k*.2,.55,.12,.4+wv(k),'#a8406e');
+      R(.15,.05,.7,.6,'#c0508a');R(.25,0,.5,.1,'#d670a0');R(.3,.25,.12,.14,'#ffffff');R(.58,.25,.12,.14,'#ffffff');R(.34,.29,.06,.08,'#1c1c2a');R(.62,.29,.06,.08,'#1c1c2a');R(.2,.15,.08,.08,'#e898c0');R(.7,.4,.08,.08,'#e898c0');
+    }else if(c.id==='orca'){
+      const tl=Math.sin(c.t*3)*.08;
+      R(.08,.3,.8,.5,'#141820');R(.82,.38,.16,.32,'#141820');R(-.04,.2+tl,.12,.25,'#141820');R(-.04,.55-tl,.12,.25,'#141820');R(.38,0,.1,.32,'#141820');
+      R(.4,.62,.4,.18,'#f4f8fb');R(.72,.35,.1,.1,'#f4f8fb');R(.2,.52,.14,.08,'#c8d0d8');R(.9,.45,.04,.06,'#3a4048');
+    }else if(c.id==='dolphin'){
+      const tl=Math.sin(c.t*5)*.1;
+      R(.12,.25,.7,.45,'#7a9ab8');R(.8,.4,.2,.18,'#7a9ab8');R(0,.15+tl,.14,.25,'#6a8aa8');R(0,.5-tl,.14,.25,'#6a8aa8');R(.42,0,.12,.28,'#6a8aa8');
+      R(.3,.55,.5,.15,'#dce8f2');R(.74,.32,.05,.08,'#1c1c2a');R(.86,.52,.12,.04,'#5a7a98');
+    }else if(c.id==='jelly'){
+      ctx.fillStyle='rgba(255,180,230,.22)';ctx.beginPath();ctx.arc(sx+w/2,sy+h*.3,w*.9,0,7);ctx.fill();
+      const p2=Math.sin(c.t*3)*.05;R(.05,.05+p2,.9,.4,'rgba(255,170,225,.85)');R(.2,0+p2,.6,.1,'rgba(255,200,240,.9)');R(.3,.15+p2,.4,.15,'rgba(255,240,250,.9)');
+      for(let k=0;k<4;k++)R(.15+k*.22,.45+p2,.06,.45+Math.sin(c.t*4+k)*.1,'rgba(255,170,225,.6)');
     }else if(c.id==='rabbit'||c.id==='hare'){
       const b=c.walk?Math.abs(Math.sin(c.walk*.5))*-.15:0,fur=c.id==='hare'?'#eef4fb':'#c9a27a',in2=c.id==='hare'?'#cfe0f0':'#f4c0c8';
       R(.15,.45+b,.6,.45,fur);R(.05,.4+b,.15,.15,'#ffffff');R(.6,.2+b,.38,.4,fur);R(.64,-.25+b,.1,.5,fur);R(.82,-.25+b,.1,.5,fur);R(.66,-.18+b,.05,.35,in2);R(.84,-.18+b,.05,.35,in2);R(.86,.32+b,.07,.08,'#1c1c2a');R(.2,.85,.2,.15,fur);R(.6,.85,.2,.15,fur);
@@ -2361,8 +2384,10 @@ function draw(t){
       ctx.strokeStyle='rgba(225,245,255,.8)';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(sx,a);ctx.lineTo(sx+TS,b);ctx.stroke();
       if(dk<.6&&(x*7+Math.floor(t/350))%13===0){ctx.fillStyle='rgba(255,255,255,.9)';ctx.fillRect(sx+5,(a+b)/2+4,6,1.5)}}
   }
+  drawCreatures(t,true);ctx.font='12px "Pixelify Sans", monospace';
   ambient(t,dk,lights);
   lights.push([(p.x+p.w/2)*TS-cam.x,(p.y+p.h/2)*TS-cam.y,TS*(buff.sight>0?11:7)]);
+  if(dim==='over')for(const c of creatures)if(c.swim&&c.y>SEA-2)lights.push([(c.x+c.w/2)*TS-cam.x,(c.y+c.h/2)*TS-cam.y,TS*(2.5+c.w),c.id==='jelly'?'rgba(255,150,220,.3)':'rgba(120,200,255,.1)']); // sea animals stay visible in the deep
   for(const f of foes)if(f.kind==='phantom')lights.push([(f.x+f.w/2)*TS-cam.x,(f.y+f.h/2)*TS-cam.y,TS*1.8,'rgba(170,215,255,.15)']);
   for(const b of bolts)lights.push([b.x*TS-cam.x,b.y*TS-cam.y,TS*2.2,'rgba(150,220,255,.25)']);
   for(const b of bombs)if(dim==='over')lights.push([b.x*TS-cam.x,b.y*TS-cam.y,TS*2.5,'rgba(255,120,40,.3)']);
