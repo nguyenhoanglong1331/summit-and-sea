@@ -1967,8 +1967,9 @@ function houseCup(){
   for(const k in hpts)hpts[k]=0;checkQuests();
 }
 const SKINS=['#f1c29a','#c98e66','#8d5a3b','#e8c4a8','#f3d1b3'],HAIRS=['#3a2716','#1c1c1c','#e0a43a','#7a3f1d','#b5651d'],PANTS=['#3b4a7a','#5a4632','#2e3a2f','#4a3a5a'];
-const SNAMES=['Ada','Bo','Cyrus','Dita','Eli','Fern','Gus','Hana','Ivy','Jory','Kit','Luna','Milo','Nia','Oscar','Pip','Quinn','Rosa','Sami','Tess','Riiti','Ethan'];
-const COUPLE={Riiti:{long:true,tag:"Ethan's girlfriend"},Ethan:{long:false,tag:"Riiti's boyfriend"}}; // they hang out together in the Great Hall
+const SNAMES=['Ada','Bo','Cyrus','Dita','Eli','Fern','Gus','Hana','Ivy','Jory','Kit','Luna','Milo','Nia','Oscar','Pip','Quinn','Rosa','Sami','Tess','Riiti','Ethan','Maria','Jo'];
+const COUPLE={Riiti:{long:true,tag:1},Ethan:{long:false,tag:1},Maria:{long:true,tag:1},Jo:{long:false,tag:1}};
+const PAIRS=[['Riiti','Ethan','girlfriend and boyfriend'],['Maria','Jo','like each other']]; // Riiti and Ethan in the Great Hall, Maria and Jo in the library
 const SLINES=[
   'Have you seen the House Cup points? Ask Headmistress Orla.',
   'Professor Sprout says herbs make the best stew.',
@@ -1982,7 +1983,7 @@ const SLINES=[
   'The library is on the fourth floor. Ride the magic lift all the way up.',
 ];
 function makeStudents(){
-  const ks=Object.keys(HOUSES),homes=[[WX+6,2],[WX+16,2],[WX+26,2],[WX+36,2],[WX+46,2],[WX+10,0],[WX+13,0],[WX+19,0],[WX+25,0],[WX+29,0],[WX+8,3],[WX+20,3],[WX+34,3],[WX+44,3],[WX+12,4],[WX+22,4],[WX+32,4],[WX+42,4],[WX+16,1],[WX+33,0],[WX+15,0],[WX+16.5,0]];
+  const ks=Object.keys(HOUSES),homes=[[WX+6,2],[WX+16,2],[WX+26,2],[WX+36,2],[WX+46,2],[WX+10,0],[WX+13,0],[WX+19,0],[WX+25,0],[WX+29,0],[WX+8,3],[WX+20,3],[WX+34,3],[WX+44,3],[WX+12,4],[WX+22,4],[WX+32,4],[WX+42,4],[WX+16,1],[WX+33,0],[WX+15,0],[WX+16.5,0],[WX+10,3],[WX+11.5,3]];
   return SNAMES.map((name,i)=>{const r=rng(i*53+11),pick=a=>a[r()*a.length|0],hk=ks[i%5],[home,fl]=homes[i];
     return{name,house:hk,home,fl,x:home,y:world.schoolY-FLOOR[fl]-1.75,w:.6,h:1.7,vx:0,vy:0,ground:false,bumped:false,face:1,walk:0,t:r()*9,next:0,wdir:0,
       look:{skin:pick(SKINS),hair:pick(HAIRS),shirt:HOUSES[hk].color,pants:pick(PANTS),long:COUPLE[name]?COUPLE[name].long:r()<.5,badge:'#ffd34d'},tag:COUPLE[name]?.tag}});
@@ -2059,9 +2060,9 @@ function drawSchool(){
     const a=heroAge(),u=TS/10*.95*(a<13?.8:a<16?.9:1),cx=(s.x+s.w/2)*TS-cam.x,by=(s.y+s.h)*TS-cam.y;
     if(cx<-60||cx>vw+60||by<-60||by>vh+80)continue;
     drawHero(ctx,cx-3*u,by-17*u,u,s.look,s.face,s.walk,false,a);
-    if(s.name==='Riiti'){const e=students.find(x=>x.name==='Ethan'),mx=e?((s.x+e.x)/2+s.w/2)*TS-cam.x:cx,tag=e?'♥ Riiti & Ethan · girlfriend and boyfriend ♥':'♥ Riiti misses Ethan ♥',tw=ctx.measureText(tag).width+10; // one sign above the couple, always shown
+    for(const [a,b2,what] of PAIRS){const me=s.name===a?b2:s.name===b2?a:null;if(!me)continue;const o=students.find(x=>x.name===me); // one sign above each couple, always shown
+      if(o&&s.name!==a)continue;const mx=o?((s.x+o.x)/2+s.w/2)*TS-cam.x:cx,tag=o?`♥ ${a} & ${b2} · ${what} ♥`:`♥ ${s.name} misses ${me} ♥`,tw=ctx.measureText(tag).width+10;
       ctx.fillStyle='rgba(60,18,40,.85)';ctx.fillRect(mx-tw/2,by-17*u-38,tw,16);ctx.fillStyle='#ffb3d1';ctx.fillText(tag,mx,by-17*u-26)}
-    else if(s.name==='Ethan'&&!students.some(x=>x.name==='Riiti')){const tag='♥ Ethan misses Riiti ♥',tw=ctx.measureText(tag).width+10;ctx.fillStyle='rgba(60,18,40,.85)';ctx.fillRect(cx-tw/2,by-17*u-38,tw,16);ctx.fillStyle='#ffb3d1';ctx.fillText(tag,cx,by-17*u-26)}
     if(Math.hypot(s.x-p.x,s.y-p.y)<3){const tag=`${s.name} · ${HOUSES[s.house].name}`,tw=ctx.measureText(tag).width+10;ctx.fillStyle='rgba(18,30,48,.8)';ctx.fillRect(cx-tw/2,by-17*u-20,tw,16);ctx.fillStyle='#ffffff';ctx.fillText(tag,cx,by-17*u-8)}
   }
   ctx.textAlign='start';
