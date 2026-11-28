@@ -600,7 +600,7 @@ function near(id){const cx=Math.floor(p.x+p.w/2),cy=Math.floor(p.y+p.h/2);for(le
 /* ---------- save ---------- */
 function b64(a){let s='';for(let i=0;i<a.length;i+=8192)s+=String.fromCharCode.apply(null,a.subarray(i,i+8192));return btoa(s)}
 function unb64(s){const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
-function save(){if(!started)return;try{localStorage.setItem(KEY,JSON.stringify({seed,hero,t:b64((dim==='over'?world:over).t),rt:(dim==='realm'?world:realm)?b64((dim==='realm'?world:realm).t):null,dim,overPos,wardenDown,drakeDown,star2:1,visitedRealm,inv,order,got:[...got],done:[...done],placed,won,kills,bossDown,played,hp:p.hp,school:1,L,lessonStart,companion,vexBeaten,pals:npcs.map(n=>[n.id,n.f,n.chatYear,n.home,n.resident]),town,magic:1,v6:1,v27:1,coins,outfit,outfits:[...outfits],dayT,lordDown,invWins,traded,chests,v7:1,v8:1,survived,disasterT,house,hpts,cupWins,sleptDorm,tl:npcs.filter(n=>n.lessons).map(n=>[n.id,n.L]),hw:npcs.filter(n=>n.hw).map(n=>[n.id,n.hw]),tamed:[...tamed],wildSeen:[...wildSeen],mp:p.mp,ageBase,learned:[...learned],food,flew,boltHits,jamesOut,jamesBeaten,malfoyOut,malfoyDown,duelWins,shooed,pots,seen,lordLives,lordLvl,lordBackT,phantoms,v9:1,p:{x:p.x,y:p.y}}))}catch(e){}}
+function save(){if(!started)return;try{localStorage.setItem(KEY,JSON.stringify({seed,hero,t:b64((dim==='over'?world:over).t),rt:(dim==='realm'?world:realm)?b64((dim==='realm'?world:realm).t):null,dim,overPos,wardenDown,drakeDown,star2:1,visitedRealm,inv,order,got:[...got],done:[...done],placed,won,kills,bossDown,played,hp:p.hp,school:1,L,lessonStart,companion,vexBeaten,pals:npcs.map(n=>[n.id,n.f,n.chatYear,n.home,n.resident]),town,magic:1,v6:1,v27:1,coins,outfit,outfits:[...outfits],dayT,lordDown,invWins,traded,chests,v7:1,v8:1,survived,disasterT,house,hpts,cupWins,sleptDorm,tl:npcs.filter(n=>n.lessons).map(n=>[n.id,n.L]),hw:npcs.filter(n=>n.hw).map(n=>[n.id,n.hw]),tamed:[...tamed],wildSeen:[...wildSeen],banished:[...banished],mp:p.mp,ageBase,learned:[...learned],food,flew,boltHits,jamesOut,jamesBeaten,malfoyOut,malfoyDown,duelWins,shooed,pots,seen,lordLives,lordLvl,lordBackT,phantoms,v9:1,p:{x:p.x,y:p.y}}))}catch(e){}}
 function readSave(){try{const s=JSON.parse(localStorage.getItem(KEY));return s&&s.t?s:null}catch(e){return null}}
 const widen=(w,t)=>{for(let y=0;y<H;y++)w.t.set(t.subarray(y*RW,y*RW+RW),y*W)}; // a save from the 640-wide world
 function load(s){seed=s.seed;world=gen(seed);const t=unb64(s.t);if(t.length===world.t.length)world.t=t;else if(t.length===RW*H){widen(world,t);buildBridge(world)}
@@ -620,7 +620,7 @@ function load(s){seed=s.seed;world=gen(seed);const t=unb64(s.t);if(t.length===wo
   for(const [id,f,c,home,res] of s.pals||[]){const n=npcById(id);if(n){n.f=f;n.chatYear=c;if(res&&town){n.resident=true;n.home=home;n.x=home;n.y=town.y-1.8}}}
   const c=companion&&npcById(companion);if(c){c.x=p.x;c.y=p.y}
   if(!s.magic)plantMoonflowers(world,Math.random); // saves from before magic existed
-  creatures=makeCreatures();tamed=new Set(s.tamed||[]);wildSeen=new Set(s.wildSeen||[]);p.mp=s.mp??p.mpMax;
+  creatures=makeCreatures();tamed=new Set(s.tamed||[]);wildSeen=new Set(s.wildSeen||[]);banished=new Set(s.banished||[]);creatures=creatures.filter(c=>!banished.has(c.id));p.mp=s.mp??p.mpMax;
   for(const cr of creatures)if(tamed.has(cr.id)){cr.x=p.x;cr.y=p.y-1}
   wardenDown=!!s.wardenDown;drakeDown=!!s.drakeDown;visitedRealm=!!s.visitedRealm;overPos=s.overPos||null;dim='over';over=null;realm=null;
   if(s.rt){realm=genRealm(seed);const ft=realm.t.slice(),rt=unb64(s.rt);if(rt.length===realm.t.length)realm.t=rt;else if(rt.length===RW*H)widen(realm,rt)
@@ -1145,7 +1145,7 @@ const SPELLS=[
   {name:'Silver Axolotl',cost:6,petals:5,bolt:'axolotl',col:'#dfe6ee',desc:'A silver axolotl swims out of your wand, hunts down Demenors and claws at them until they flee. It does nothing to other villains.'},
 ];
 SPELLS.forEach(s=>{if(!s.know)s.know=()=>inv[WAND]&&learned.has(s.name)});
-let spellIdx=0,bolts=[],creatures=[],tamed=new Set(),wildSeen=new Set(),foxT=0,lastPointer='mouse';
+let spellIdx=0,bolts=[],creatures=[],tamed=new Set(),wildSeen=new Set(),banished=new Set(),foxT=0,lastPointer='mouse';
 const known=()=>SPELLS.filter(s=>s.know());
 function renderSpell(){
   const k=known(),has=k.length>0;$('spell').hidden=!has;$('kC').hidden=!has||$('tr').hidden;
@@ -1439,6 +1439,7 @@ function combat(dt){
     if(f.kind==='demenor'&&!f.shoo){if(f.hp<f.max&&!demHitSeen){demHitSeen=true;toast('Your attack passes right through the Demenor! Nothing can hurt it. Only the Silver Axolotl spell can shoo it away. Professor Bosco teaches it.')}
       f.hp=f.max;f.stun=0;f.burn=0;f.disarm=0;f.flash=0} // nothing hurts or stops a Demenor
     if(f.burn>0){f.burn-=dt;f.burnT+=dt;if(Math.random()<.5)fx.push({x:f.x+Math.random()*f.w,y:f.y+Math.random()*f.h,vx:0,vy:-2,life:.4,col:Math.random()<.5?'#ff8a2e':'#ffd34d'});if(f.burnT>=1){f.burnT=0;f.hp-=1;f.flash=.1;if(f.hp<=0){defeat(f);continue}}}
+    if(f.banishT>0){f.banishT-=dt;if(f.banishT<=0)banishPets(f)} // Malfoy's banishing curse, once, right after the reveal
     if(f.kind==='duelist'||f.kind==='malfoy'){ // an excellent dueler blocks about a third of your hits
       if(f.lastHp!==undefined&&f.hp<f.lastHp&&f.hp>0&&Math.random()<.35){f.hp=f.lastHp;sparkle(f.x+f.w/2,f.y+f.h/2,['#7ff0ff','#ffffff'],12);
         if(!blockSeen){blockSeen=true;toast('Blocked! Malfoy stops your hit with a shield charm. He is an excellent dueler, so keep attacking.')}}f.lastHp=f.hp}
@@ -1802,9 +1803,15 @@ function worldTime(dt){lordTick(dt);
   hcT+=dt;if(hcT>60){hcT=0;for(const k in hpts)if(k!==house)hpts[k]+=Math.random()*6|0}
 }
 const malfoyLook=()=>({...NPC_DEFS.find(d=>d.id==='lucus').look,cape:'#4a0f2e',eye:'#ff4d5e',hat:'crown',hatC:'#3a3448'});
+function banishPets(f){ // he tries to banish you, but your pets jump in the way and are banished instead
+  const pets=creatures.filter(c=>tamed.has(c.id));
+  if(!pets.length){sparkle(p.x+p.w/2,p.y+p.h/2,['#7a3aff','#ffffff'],16);toast('Malfoy fires a banishing curse at you: "Be gone!" You dive aside just in time!');return}
+  for(const c of pets){sparkle(c.x+c.w/2,c.y+c.h/2,['#7a3aff','#c99bff','#ffffff'],30);tamed.delete(c.id);banished.add(c.id)}
+  creatures=creatures.filter(c=>!banished.has(c.id));
+  toast(`Malfoy points his wand at you: "Be gone!" But your pets leap in front of you! The banishing curse hits them instead, and your ${new Intl.ListFormat('en').format(pets.map(c=>c.name.toLowerCase()))} ${pets.length>1?'vanish':'vanishes'} in a flash of purple light. They are gone. Make him pay!`);save()}
 function revealMalfoy(dm){ // Vorgath was only a clone: the Defence Against the Dark Arts teacher is the real Dark Lord
   const l=npcById('lucus');malfoyOut=true;npcs=npcs.filter(n=>n!==l);if(talking===l)closeTalk();if(companion==='lucus')companion=null;
-  const f=makeFoe('malfoy',p.x+(p.face||1)*6,p.y-1);f.look=malfoyLook();f.castT=.9;foes.push(f);
+  const f=makeFoe('malfoy',p.x+(p.face||1)*6,p.y-1);f.look=malfoyLook();f.castT=.9;f.banishT=9;foes.push(f);
   if(lordLives>0)lordBackT=LORD_BACK;renderAge();sparkle(f.x+f.w/2,f.y+f.h/2,['#4a0f2e','#ff4d5e','#1a0f22'],40);
   setTimeout(()=>toast(`Vorgath's 100th life is gone... and he melts into black smoke. Every Vorgath you beat was only a CLONE!${dm} Then Professor Malfoy steps out of the shadows, his eyes glowing red: "Fool! I am the real Dark Lord. Vorgath was just my puppet, and I helped you fight only to watch you." Defeat him!`),1500); // after the quest-log message, so it is not covered
   renderLog();checkQuests();save();
@@ -2457,7 +2464,7 @@ function begin(){
   if(matchMedia('(pointer: coarse)').matches){$('tl').hidden=false;$('tr').hidden=false}
   p.breath=maxAir();ui();renderHP();renderAge();renderSpell();renderCoins();
 }
-$('newB').onclick=()=>{seed=Math.random()*1e9|0;world=gen(seed);inv={};order=[];got=new Set();done=new Set();placed=0;won=false;sel=0;kills=0;bossDown=false;foes=[];fx=[];age=0;played=0;shownAge=10;p.hp=p.max;npcs=makeNPCs();hwW=-1;malfoyOut=false;malfoyDown=false;duelWins=0;shooed=0;chill=0;L=0;lessonStart=0;companion=null;vexBeaten=false;creatures=makeCreatures();tamed=new Set();wildSeen=new Set();bolts=[];town=null;villagers=[];coins=0;outfit=null;outfits=new Set();dayT=DAY*.1;lordDown=false;invWins=0;traded=false;invasion=null;shots=[];chests={};house=null;hpts={ember:0,tide:0,stone:0,gale:0,dusk:0};cupWins=0;sleptDorm=false;students=makeStudents();dim='over';realm=null;over=null;overPos=null;wardenDown=false;drakeDown=false;visitedRealm=false;portalCd=0;disasterT=240;pending=null;eruption=0;bombs=[];cooling=[];tsunami=null;survived=false;shake=0;buff={str:0,speed:0,sight:0};gobs=makeGobs();p.mp=p.mpMax;spellIdx=0;food=100;starveT=0;hungryWarned=false;foodShown=-1;ageBase=10;learned=new Set();shieldT=0;flying=false;flew={once:false,high:false,ocean:false};boltHits=0;jamesOut=false;jamesBeaten=false;pots={};seen={desert:false,frost:false,temple:false,icecave:false};lordLives=100;lordLvl=0;lordBackT=0;phantoms=0;spawn();begin();
+$('newB').onclick=()=>{seed=Math.random()*1e9|0;world=gen(seed);inv={};order=[];got=new Set();done=new Set();placed=0;won=false;sel=0;kills=0;bossDown=false;foes=[];fx=[];age=0;played=0;shownAge=10;p.hp=p.max;npcs=makeNPCs();hwW=-1;malfoyOut=false;malfoyDown=false;duelWins=0;shooed=0;chill=0;L=0;lessonStart=0;companion=null;vexBeaten=false;creatures=makeCreatures();tamed=new Set();wildSeen=new Set();banished=new Set();bolts=[];town=null;villagers=[];coins=0;outfit=null;outfits=new Set();dayT=DAY*.1;lordDown=false;invWins=0;traded=false;invasion=null;shots=[];chests={};house=null;hpts={ember:0,tide:0,stone:0,gale:0,dusk:0};cupWins=0;sleptDorm=false;students=makeStudents();dim='over';realm=null;over=null;overPos=null;wardenDown=false;drakeDown=false;visitedRealm=false;portalCd=0;disasterT=240;pending=null;eruption=0;bombs=[];cooling=[];tsunami=null;survived=false;shake=0;buff={str:0,speed:0,sight:0};gobs=makeGobs();p.mp=p.mpMax;spellIdx=0;food=100;starveT=0;hungryWarned=false;foodShown=-1;ageBase=10;learned=new Set();shieldT=0;flying=false;flew={once:false,high:false,ocean:false};boltHits=0;jamesOut=false;jamesBeaten=false;pots={};seen={desert:false,frost:false,temple:false,icecave:false};lordLives=100;lordLvl=0;lordBackT=0;phantoms=0;spawn();begin();
   toast('Mountains to the east, ocean to the west. Start by chopping a tree!');save()};
 $('contB').onclick=()=>{load(saved);begin();toast('Welcome back!')};
 </script>
