@@ -577,7 +577,7 @@ function buildHut(w){
 
 /* ---------- state ---------- */
 let dim='over'; // 'over' = home world, 'realm' = the Starfall Realm
-let flying=false,flew={once:false,high:false,ocean:false},boltHits=0,jamesOut=false,jamesBeaten=false,phantoms=0,malfoyOut=false,malfoyDown=false,duelWins=0,blockSeen=false,chill=0,shooed=0,demSeen=false,demHitSeen=false;
+let flying=false,flew={once:false,high:false,ocean:false},boltHits=0,jamesOut=false,jamesBeaten=false,phantoms=0,malfoyOut=false,malfoyDown=false,duelWins=0,blockSeen=false,chill=0,shooed=0,demSeen=false,demHitSeen=false,battle=null,fallenStudents=[];
 let seed=4242,world=gen(seed),hero='girl',inv={},order=[],sel=0,got=new Set(),done=new Set(),placed=0,started=false,won=false,touchMode='mine',kills=0,bossDown=false,foes=[],fx=[],swing=0,atkCd=0,age=0,spawnT=0,played=0,shownAge=0;
 let ageBase=10; // age at the start of calendar year 1
 const heroAge=()=>ageBase+Math.floor(dayT/(DAY*125)); // one birthday per calendar year: 125 days, about 10 hours
@@ -600,7 +600,7 @@ function near(id){const cx=Math.floor(p.x+p.w/2),cy=Math.floor(p.y+p.h/2);for(le
 /* ---------- save ---------- */
 function b64(a){let s='';for(let i=0;i<a.length;i+=8192)s+=String.fromCharCode.apply(null,a.subarray(i,i+8192));return btoa(s)}
 function unb64(s){const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
-function save(){if(!started)return;try{localStorage.setItem(KEY,JSON.stringify({seed,hero,t:b64((dim==='over'?world:over).t),rt:(dim==='realm'?world:realm)?b64((dim==='realm'?world:realm).t):null,dim,overPos,wardenDown,drakeDown,star2:1,visitedRealm,inv,order,got:[...got],done:[...done],placed,won,kills,bossDown,played,hp:p.hp,school:1,L,lessonStart,companion,vexBeaten,pals:npcs.map(n=>[n.id,n.f,n.chatYear,n.home,n.resident]),town,magic:1,v6:1,v27:1,coins,outfit,outfits:[...outfits],dayT,lordDown,invWins,traded,chests,v7:1,v8:1,survived,disasterT,house,hpts,cupWins,sleptDorm,tl:npcs.filter(n=>n.lessons).map(n=>[n.id,n.L]),hw:npcs.filter(n=>n.hw).map(n=>[n.id,n.hw]),tamed:[...tamed],wildSeen:[...wildSeen],banished:[...banished],mp:p.mp,ageBase,learned:[...learned],food,flew,boltHits,jamesOut,jamesBeaten,malfoyOut,malfoyDown,duelWins,shooed,pots,seen,lordLives,lordLvl,lordBackT,phantoms,v9:1,p:{x:p.x,y:p.y}}))}catch(e){}}
+function save(){if(!started)return;try{localStorage.setItem(KEY,JSON.stringify({seed,hero,t:b64((dim==='over'?world:over).t),rt:(dim==='realm'?world:realm)?b64((dim==='realm'?world:realm).t):null,dim,overPos,wardenDown,drakeDown,star2:1,visitedRealm,inv,order,got:[...got],done:[...done],placed,won,kills,bossDown,played,hp:p.hp,school:1,L,lessonStart,companion,vexBeaten,pals:npcs.map(n=>[n.id,n.f,n.chatYear,n.home,n.resident]),town,magic:1,v6:1,v27:1,coins,outfit,outfits:[...outfits],dayT,lordDown,invWins,traded,chests,v7:1,v8:1,survived,disasterT,house,hpts,cupWins,sleptDorm,tl:npcs.filter(n=>n.lessons).map(n=>[n.id,n.L]),hw:npcs.filter(n=>n.hw).map(n=>[n.id,n.hw]),tamed:[...tamed],wildSeen:[...wildSeen],banished:[...banished],fallen:fallenStudents,mp:p.mp,ageBase,learned:[...learned],food,flew,boltHits,jamesOut,jamesBeaten,malfoyOut,malfoyDown,duelWins,shooed,pots,seen,lordLives,lordLvl,lordBackT,phantoms,v9:1,p:{x:p.x,y:p.y}}))}catch(e){}}
 function readSave(){try{const s=JSON.parse(localStorage.getItem(KEY));return s&&s.t?s:null}catch(e){return null}}
 const widen=(w,t)=>{for(let y=0;y<H;y++)w.t.set(t.subarray(y*RW,y*RW+RW),y*W)}; // a save from the 640-wide world
 function load(s){seed=s.seed;world=gen(seed);const t=unb64(s.t);if(t.length===world.t.length)world.t=t;else if(t.length===RW*H){widen(world,t);buildBridge(world)}
@@ -620,7 +620,7 @@ function load(s){seed=s.seed;world=gen(seed);const t=unb64(s.t);if(t.length===wo
   for(const [id,f,c,home,res] of s.pals||[]){const n=npcById(id);if(n){n.f=f;n.chatYear=c;if(res&&town){n.resident=true;n.home=home;n.x=home;n.y=town.y-1.8}}}
   const c=companion&&npcById(companion);if(c){c.x=p.x;c.y=p.y}
   if(!s.magic)plantMoonflowers(world,Math.random); // saves from before magic existed
-  creatures=makeCreatures();tamed=new Set(s.tamed||[]);wildSeen=new Set(s.wildSeen||[]);banished=new Set(s.banished||[]);creatures=creatures.filter(c=>!banished.has(c.id));p.mp=s.mp??p.mpMax;
+  creatures=makeCreatures();tamed=new Set(s.tamed||[]);wildSeen=new Set(s.wildSeen||[]);banished=new Set(s.banished||[]);creatures=creatures.filter(c=>!banished.has(c.id));fallenStudents=s.fallen||[];students=students.filter(x=>!fallenStudents.includes(x.name));battle=null;p.mp=s.mp??p.mpMax;
   for(const cr of creatures)if(tamed.has(cr.id)){cr.x=p.x;cr.y=p.y-1}
   wardenDown=!!s.wardenDown;drakeDown=!!s.drakeDown;visitedRealm=!!s.visitedRealm;overPos=s.overPos||null;dim='over';over=null;realm=null;
   if(s.rt){realm=genRealm(seed);const ft=realm.t.slice(),rt=unb64(s.rt);if(rt.length===realm.t.length)realm.t=rt;else if(rt.length===RW*H)widen(realm,rt)
@@ -1090,6 +1090,11 @@ function npcUpdate(dt){
       if(foe){const d=foe.x+foe.w/2-(n.x+n.w/2);dir=Math.abs(d)>.6?Math.sign(d):0;
         if(n.cd===0&&Math.abs(d)<1.6+foe.w/2&&Math.abs(foe.y+foe.h/2-n.y-n.h/2)<1.5+foe.h/2){n.face=Math.sign(d)||1;foe.hp-=2;foe.flash=.15;foe.kb=n.face*8;n.cd=.5;n.swing=.15;
           sparkle(foe.x+foe.w/2,foe.y+foe.h/2,['#2f80c9','#ffffff'],6);if(foe.hp<=0){defeat(foe);foes=foes.filter(f=>f.hp>0)}}}
+    }else if(n.fighting){
+      let foe=null,bd=60;for(const f of foes)if(fighter(f)){const q=Math.abs(f.x-n.x)+Math.abs(f.y-n.y);if(q<bd){bd=q;foe=f}}
+      if(foe){const d=foe.x+foe.w/2-(n.x+n.w/2);dir=Math.abs(d)>.6?Math.sign(d):0;
+        if(n.cd===0&&Math.abs(d)<1.6+foe.w/2&&Math.abs(foe.y+foe.h/2-n.y-n.h/2)<1.5+foe.h/2){n.face=Math.sign(d)||1;foe.hp-=2;foe.flash=.15;foe.kb=n.face*7;n.cd=.6;n.swing=.15;
+          if(foe.hp<=0){defeat(foe);foes=foes.filter(f=>f.hp>0)}}}
     }else{
       if(n.out){n.out=false;n.x=n.home+.2;n.y=world.schoolY-1.75-FLOOR[n.fl||0];n.vy=0} // back to his classroom
       if(n.t>n.next){n.next=n.t+2+Math.random()*3;n.wdir=Math.random()<.5?0:Math.random()<.5?-1:1}
@@ -1098,7 +1103,7 @@ function npcUpdate(dt){
     if(dir)n.face=dir;
     if(n.ghost){n.gy??=n.y-.35;n.x+=dir*.8*dt;n.y=n.gy+Math.sin(n.t*1.6)*.22;n.walk=0;continue}
     const wet=get(Math.floor(n.x+n.w/2),Math.floor(n.y+n.h*.6))===WATER;
-    n.vx=dir*(companion===n.id||n.out?5.2:1.2);n.walk=dir&&n.ground?n.walk+dt*12:0;
+    n.vx=dir*(companion===n.id||n.out||n.fighting?5.2:1.2);n.walk=dir&&n.ground?n.walk+dt*12:0;
     n.vy=wet?-3:Math.min(20,n.vy+30*dt);
     if(n.bumped&&n.ground)n.vy=-11.2;n.bumped=false;
     physics(n,dt);
@@ -1485,6 +1490,7 @@ function combat(dt){
     if(s.by&&s.life>0)for(const o of foes)if(o!==s.by&&o.hp>0&&s.x>o.x-.3&&s.x<o.x+o.w+.3&&s.y>o.y-.3&&s.y<o.y+o.h+.3){s.life=0;foeHit(o,3,Math.sign(s.vx)||1);if(!lordFFSeen){lordFFSeen=true;toast('Vorgath\'s dark blast hits his own ally! He does not care who gets hurt.')}break}
     if(s.life<=0)continue;else if(s.x>p.x&&s.x<p.x+p.w&&s.y>p.y&&s.y<p.y+p.h){s.life=0;hurt(2,Math.sign(s.vx)||1)}}
   shots=shots.filter(s=>s.life>0);foes=foes.filter(f=>f.hp>0);
+  schoolBattle();
   if(invasion&&!foes.some(f=>f.raider))winInvasion();
   const boss=foes.find(f=>BOSSES.has(f.kind));
   $('boss').hidden=!boss&&!invasion;
@@ -1961,7 +1967,8 @@ function houseCup(){
   for(const k in hpts)hpts[k]=0;checkQuests();
 }
 const SKINS=['#f1c29a','#c98e66','#8d5a3b','#e8c4a8','#f3d1b3'],HAIRS=['#3a2716','#1c1c1c','#e0a43a','#7a3f1d','#b5651d'],PANTS=['#3b4a7a','#5a4632','#2e3a2f','#4a3a5a'];
-const SNAMES=['Ada','Bo','Cyrus','Dita','Eli','Fern','Gus','Hana','Ivy','Jory','Kit','Luna','Milo','Nia','Oscar','Pip','Quinn','Rosa','Sami','Tess'];
+const SNAMES=['Ada','Bo','Cyrus','Dita','Eli','Fern','Gus','Hana','Ivy','Jory','Kit','Luna','Milo','Nia','Oscar','Pip','Quinn','Rosa','Sami','Tess','Riiti','Ethan'];
+const COUPLE={Riiti:{long:true,tag:"Ethan's girlfriend"},Ethan:{long:false,tag:"Riiti's boyfriend"}}; // they hang out together in the Great Hall
 const SLINES=[
   'Have you seen the House Cup points? Ask Headmistress Orla.',
   'Professor Sprout says herbs make the best stew.',
@@ -1975,14 +1982,46 @@ const SLINES=[
   'The library is on the fourth floor. Ride the magic lift all the way up.',
 ];
 function makeStudents(){
-  const ks=Object.keys(HOUSES),homes=[[WX+6,2],[WX+16,2],[WX+26,2],[WX+36,2],[WX+46,2],[WX+10,0],[WX+13,0],[WX+19,0],[WX+25,0],[WX+29,0],[WX+8,3],[WX+20,3],[WX+34,3],[WX+44,3],[WX+12,4],[WX+22,4],[WX+32,4],[WX+42,4],[WX+16,1],[WX+33,0]];
+  const ks=Object.keys(HOUSES),homes=[[WX+6,2],[WX+16,2],[WX+26,2],[WX+36,2],[WX+46,2],[WX+10,0],[WX+13,0],[WX+19,0],[WX+25,0],[WX+29,0],[WX+8,3],[WX+20,3],[WX+34,3],[WX+44,3],[WX+12,4],[WX+22,4],[WX+32,4],[WX+42,4],[WX+16,1],[WX+33,0],[WX+15,0],[WX+16.5,0]];
   return SNAMES.map((name,i)=>{const r=rng(i*53+11),pick=a=>a[r()*a.length|0],hk=ks[i%5],[home,fl]=homes[i];
     return{name,house:hk,home,fl,x:home,y:world.schoolY-FLOOR[fl]-1.75,w:.6,h:1.7,vx:0,vy:0,ground:false,bumped:false,face:1,walk:0,t:r()*9,next:0,wdir:0,
-      look:{skin:pick(SKINS),hair:pick(HAIRS),shirt:HOUSES[hk].color,pants:pick(PANTS),long:r()<.5,badge:'#ffd34d'}}});
+      look:{skin:pick(SKINS),hair:pick(HAIRS),shirt:HOUSES[hk].color,pants:pick(PANTS),long:COUPLE[name]?COUPLE[name].long:r()<.5,badge:'#ffd34d'},tag:COUPLE[name]?.tag}});
 }
 students=makeStudents();
+const fighter=f=>f.hp>0&&f.kind!=='duelist'&&f.kind!=='demenor'&&(f.raider||BOSSES.has(f.kind)||f.kind==='shade');
+function studentFight(s,dt){ // in the great battle every student fights
+  s.cd=Math.max(0,(s.cd||0)-dt);s.hurtCd=Math.max(0,(s.hurtCd||0)-dt);
+  let foe=null,bd=60,dir=0;for(const f of foes)if(fighter(f)){const q=Math.abs(f.x-s.x)+Math.abs(f.y-s.y);if(q<bd){bd=q;foe=f}}
+  if(foe){const d=foe.x+foe.w/2-(s.x+s.w/2);dir=Math.abs(d)>.7?Math.sign(d):0;
+    if(s.cd===0&&Math.abs(d)<1.3+foe.w/2&&Math.abs(foe.y+foe.h/2-s.y-s.h/2)<1.4+foe.h/2){s.cd=.8;foe.hp-=1;foe.flash=.15;foe.kb=(Math.sign(d)||1)*5;sparkle(foe.x+foe.w/2,foe.y+foe.h/2,[s.look.shirt,'#ffffff'],5);if(foe.hp<=0)defeat(foe)}}
+  if(dir)s.face=dir;
+  if(s.hurtCd===0){for(const f of foes)if(fighter(f)&&f.dmg>0&&overlap(f,s)){s.hurtCd=1;s.hp-=f.dmg;break}
+    for(const sh of shots)if(sh.life>0&&sh.x>s.x&&sh.x<s.x+s.w&&sh.y>s.y&&sh.y<s.y+s.h){sh.life=0;s.hurtCd=1;s.hp-=2;break}}
+  s.vx=dir*4;s.walk=dir&&s.ground?s.walk+dt*14:0;s.vy=Math.min(20,s.vy+30*dt);if(s.bumped&&s.ground)s.vy=-11.2;s.bumped=false;physics(s,dt);
+  if(s.hp<=0)studentFalls(s);
+}
+function studentFalls(s){ // up to 4 students fall in the great battle; the rest are knocked out and carried to the hospital wing
+  if(battle&&battle.fallen<4&&Math.random()<.65){battle.fallen++;fallenStudents.push(s.name);students=students.filter(x=>x!==s);
+    sparkle(s.x+s.w/2,s.y+s.h/2,['#ffffff','#ffd34d',HOUSES[s.house].color],26);toast(`${s.name} of ${HOUSES[s.house].name} has fallen, defending Brightwater Academy to the very end.`)}
+  else{s.fighting=false;s.hp=4;s.x=WX+38+Math.random()*10;s.y=world.schoolY-1.75;s.vy=0;sparkle(s.x+s.w/2,s.y+s.h/2,['#7cf0a0','#ffffff'],10)}
+}
+function schoolBattle(){ // Vorgath's last life and the real Dark Lord: the whole school fights beside you
+  if(dim!=='over')return;
+  const bb=foes.find(f=>(f.kind==='lord'&&lordLives===1)||f.kind==='malfoy');
+  if(bb&&!battle){battle={fallen:0};
+    students.forEach((s,i)=>{s.fighting=true;s.hp=4;s.x=p.x+(i%2?1:-1)*(2+i*.45);s.y=topSolid(Math.floor(s.x))-1.8;s.vy=0});
+    npcs.forEach((n,i)=>{if(!n.teacher||n.id==='lucus'||n.dueling)return;n.fighting=true;n.x=p.x+(i%2?-1:1)*(3+i*.6);n.y=topSolid(Math.floor(n.x))-1.8;n.vy=0;n.gy=undefined});
+    toast(bb.kind==='malfoy'?'The whole of Brightwater Academy rushes in! Every student and teacher charges at the real Dark Lord. For the school!'
+      :'This is Vorgath\'s very last life! The whole of Brightwater Academy charges out to fight beside you. Every student, every teacher. For the school!')}
+  else if(!bb&&battle){const f=battle.fallen;battle=null;
+    students.forEach(s=>{s.fighting=false;s.hp=4;s.x=s.home;s.y=world.schoolY-FLOOR[s.fl]-1.75;s.vy=0});
+    npcs.forEach(n=>{if(n.fighting){n.fighting=false;n.x=n.home+.2;n.y=(n.hut?world.hutY:world.schoolY)-1.75-FLOOR[n.fl||0];n.vy=0;n.gy=undefined}});
+    const names=new Intl.ListFormat('en').format(fallenStudents.slice(-f));
+    setTimeout(()=>toast(f?`The battle is over. Brightwater Academy will always remember ${names}, who gave everything to protect the school.`:'The battle is over, and every student made it home safe!'),2500);save()}
+}
 function studentUpdate(dt){
   for(const s of students){
+    if(s.fighting){studentFight(s,dt);continue}
     s.t+=dt;if(s.t>s.next){s.next=s.t+2+Math.random()*4;s.wdir=Math.random()<.5?0:Math.random()<.5?-1:1}
     const dir=Math.abs(s.x-s.home)>2.5?Math.sign(s.home-s.x):s.wdir;if(dir)s.face=dir;
     s.vx=dir*1.1;s.walk=dir&&s.ground?s.walk+dt*12:0;s.vy=Math.min(20,s.vy+30*dt);
@@ -2012,6 +2051,7 @@ function drawSchool(){
   ctx.textAlign='center';
   drawSign('GREAT HALL',WX+28,y0-5.4);drawSign('HOSPITAL WING',WX+43.5,y0-5.4);drawSign('MAGIC LIFT',WX+2,y0-4.4);
   ROOM_NAMES.forEach((n,i)=>drawSign(n,WX+ROOMS[i]+(i?4.5:5.5),y0-11.4));
+  if(fallenStudents.length)drawSign('IN MEMORY OF '+fallenStudents.join(', ').toUpperCase(),WX+19,y0-3.6);
   drawSign('LIBRARY',WX+15,y0-23.4);drawSign('COMMON ROOM',WX+40,y0-23.4);drawSign('NORTH DORMITORY',WX+27,y0-29.4);drawSign("HAGRID'S HUT",HX+4.5,world.hutY-7.6);
   ks.forEach((k,i)=>drawSign(HOUSES[k].name.toUpperCase()+' DORM',WX+ROOMS[i]+(i?4.5:5.5),y0-15.3));
   ctx.font='12px "Pixelify Sans", monospace';
@@ -2019,6 +2059,9 @@ function drawSchool(){
     const a=heroAge(),u=TS/10*.95*(a<13?.8:a<16?.9:1),cx=(s.x+s.w/2)*TS-cam.x,by=(s.y+s.h)*TS-cam.y;
     if(cx<-60||cx>vw+60||by<-60||by>vh+80)continue;
     drawHero(ctx,cx-3*u,by-17*u,u,s.look,s.face,s.walk,false,a);
+    if(s.name==='Riiti'){const e=students.find(x=>x.name==='Ethan'),mx=e?((s.x+e.x)/2+s.w/2)*TS-cam.x:cx,tag=e?'♥ Riiti & Ethan · girlfriend and boyfriend ♥':'♥ Riiti misses Ethan ♥',tw=ctx.measureText(tag).width+10; // one sign above the couple, always shown
+      ctx.fillStyle='rgba(60,18,40,.85)';ctx.fillRect(mx-tw/2,by-17*u-38,tw,16);ctx.fillStyle='#ffb3d1';ctx.fillText(tag,mx,by-17*u-26)}
+    else if(s.name==='Ethan'&&!students.some(x=>x.name==='Riiti')){const tag='♥ Ethan misses Riiti ♥',tw=ctx.measureText(tag).width+10;ctx.fillStyle='rgba(60,18,40,.85)';ctx.fillRect(cx-tw/2,by-17*u-38,tw,16);ctx.fillStyle='#ffb3d1';ctx.fillText(tag,cx,by-17*u-26)}
     if(Math.hypot(s.x-p.x,s.y-p.y)<3){const tag=`${s.name} · ${HOUSES[s.house].name}`,tw=ctx.measureText(tag).width+10;ctx.fillStyle='rgba(18,30,48,.8)';ctx.fillRect(cx-tw/2,by-17*u-20,tw,16);ctx.fillStyle='#ffffff';ctx.fillText(tag,cx,by-17*u-8)}
   }
   ctx.textAlign='start';
@@ -2464,7 +2507,7 @@ function begin(){
   if(matchMedia('(pointer: coarse)').matches){$('tl').hidden=false;$('tr').hidden=false}
   p.breath=maxAir();ui();renderHP();renderAge();renderSpell();renderCoins();
 }
-$('newB').onclick=()=>{seed=Math.random()*1e9|0;world=gen(seed);inv={};order=[];got=new Set();done=new Set();placed=0;won=false;sel=0;kills=0;bossDown=false;foes=[];fx=[];age=0;played=0;shownAge=10;p.hp=p.max;npcs=makeNPCs();hwW=-1;malfoyOut=false;malfoyDown=false;duelWins=0;shooed=0;chill=0;L=0;lessonStart=0;companion=null;vexBeaten=false;creatures=makeCreatures();tamed=new Set();wildSeen=new Set();banished=new Set();bolts=[];town=null;villagers=[];coins=0;outfit=null;outfits=new Set();dayT=DAY*.1;lordDown=false;invWins=0;traded=false;invasion=null;shots=[];chests={};house=null;hpts={ember:0,tide:0,stone:0,gale:0,dusk:0};cupWins=0;sleptDorm=false;students=makeStudents();dim='over';realm=null;over=null;overPos=null;wardenDown=false;drakeDown=false;visitedRealm=false;portalCd=0;disasterT=240;pending=null;eruption=0;bombs=[];cooling=[];tsunami=null;survived=false;shake=0;buff={str:0,speed:0,sight:0};gobs=makeGobs();p.mp=p.mpMax;spellIdx=0;food=100;starveT=0;hungryWarned=false;foodShown=-1;ageBase=10;learned=new Set();shieldT=0;flying=false;flew={once:false,high:false,ocean:false};boltHits=0;jamesOut=false;jamesBeaten=false;pots={};seen={desert:false,frost:false,temple:false,icecave:false};lordLives=100;lordLvl=0;lordBackT=0;phantoms=0;spawn();begin();
+$('newB').onclick=()=>{seed=Math.random()*1e9|0;world=gen(seed);inv={};order=[];got=new Set();done=new Set();placed=0;won=false;sel=0;kills=0;bossDown=false;foes=[];fx=[];age=0;played=0;shownAge=10;p.hp=p.max;npcs=makeNPCs();hwW=-1;malfoyOut=false;malfoyDown=false;duelWins=0;shooed=0;chill=0;L=0;lessonStart=0;companion=null;vexBeaten=false;creatures=makeCreatures();tamed=new Set();wildSeen=new Set();banished=new Set();fallenStudents=[];battle=null;bolts=[];town=null;villagers=[];coins=0;outfit=null;outfits=new Set();dayT=DAY*.1;lordDown=false;invWins=0;traded=false;invasion=null;shots=[];chests={};house=null;hpts={ember:0,tide:0,stone:0,gale:0,dusk:0};cupWins=0;sleptDorm=false;students=makeStudents();dim='over';realm=null;over=null;overPos=null;wardenDown=false;drakeDown=false;visitedRealm=false;portalCd=0;disasterT=240;pending=null;eruption=0;bombs=[];cooling=[];tsunami=null;survived=false;shake=0;buff={str:0,speed:0,sight:0};gobs=makeGobs();p.mp=p.mpMax;spellIdx=0;food=100;starveT=0;hungryWarned=false;foodShown=-1;ageBase=10;learned=new Set();shieldT=0;flying=false;flew={once:false,high:false,ocean:false};boltHits=0;jamesOut=false;jamesBeaten=false;pots={};seen={desert:false,frost:false,temple:false,icecave:false};lordLives=100;lordLvl=0;lordBackT=0;phantoms=0;spawn();begin();
   toast('Mountains to the east, ocean to the west. Start by chopping a tree!');save()};
 $('contB').onclick=()=>{load(saved);begin();toast('Welcome back!')};
 </script>
