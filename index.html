@@ -61,6 +61,14 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 .hero{flex:1;background:rgba(255,255,255,.05);border:2px solid var(--line);border-radius:8px;padding:10px;display:grid;justify-items:center;gap:6px;font-family:var(--display);font-size:17px}
 .hero[aria-pressed="true"]{border-color:var(--sun);background:rgba(242,182,50,.14)}
 .hero canvas{position:static;width:72px;height:120px;image-rendering:pixelated;cursor:inherit}
+.maker{display:grid;gap:10px;margin:0 0 16px}
+.mk-row{display:grid;grid-template-columns:62px 1fr;align-items:center;gap:10px;font-family:var(--display);font-size:16px;color:#dbe6f2}
+.mk-row input{font:inherit;font-size:16px;background:rgba(255,255,255,.06);color:#fff;border:2px solid var(--line);border-radius:6px;padding:8px 10px;min-width:0}
+.mk-row input:focus-visible{outline:2px solid var(--sun);outline-offset:1px}
+.sw{display:flex;flex-wrap:wrap;gap:8px}
+.sw button{width:36px;height:36px;border-radius:6px;border:2px solid var(--line);padding:0;cursor:pointer}
+.sw button[aria-pressed="true"]{border-color:var(--sun);box-shadow:0 0 0 2px var(--sun)}
+.sw button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .row{display:flex;gap:10px;flex-wrap:wrap}
 .keys{font-size:13px;color:var(--muted);line-height:1.6;margin-top:14px}
 .keys b{color:var(--paper);font-weight:700}
@@ -85,6 +93,15 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 .tier.enemy{background:#6e1f3a;color:#ffd0dc}
 .tier.friend{background:#2f6b3a;color:#d8ffd8}
 #tText{font-size:17px;min-height:3em;color:var(--paper)}
+.chatlog{display:flex;flex-direction:column;gap:8px;max-height:min(260px,40vh);overflow-y:auto;margin:8px 0 10px;padding-right:4px}
+.chatlog .msg{max-width:85%;padding:8px 11px;border-radius:10px;line-height:1.4;font-size:16px;overflow-wrap:anywhere}
+.chatlog .them{align-self:flex-start;background:rgba(255,255,255,.08);color:var(--paper);border-bottom-left-radius:3px}
+.chatlog .me{align-self:flex-end;background:rgba(242,182,50,.2);color:#fff;border-bottom-right-radius:3px}
+.chatlog .thinking{font-style:italic;opacity:.75}
+.chatlog .who{display:block;font-family:var(--display);font-size:13px;color:var(--sun);margin-bottom:2px}
+.chatform{display:flex;gap:8px}
+.chatform input{flex:1;min-width:0;font:inherit;font-size:16px;background:rgba(255,255,255,.06);color:#fff;border:2px solid var(--line);border-radius:6px;padding:8px 10px}
+.chatform input:focus-visible{outline:2px solid var(--sun);outline-offset:1px}
 #log ol{max-height:45vh;overflow-y:auto}
 .touch{position:fixed;z-index:5;bottom:calc(70px + env(safe-area-inset-bottom,0px));display:flex;gap:10px}
 .touch button{width:62px;height:62px;border-radius:50%;background:var(--panel);border:2px solid var(--line);font-size:22px}
@@ -117,8 +134,14 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
     <p>Master builders can even craft a portal to the Starfall Realm, a dimension of floating islands where the Void Warden guards the source of the Dark Lord's power.</p>
     <p>But beware: the Dark Lord Vorgath rules from a fortress in the far east. He wants everyone to obey him, and at night his army of shade knights, goblins and giants marches on anyone who refuses. The friendly goblins of Mudhollow refused him too. Visit their market to trade.</p>
     <div class="heroes" role="group" aria-label="Choose your explorer">
-      <button class="hero" data-k="girl" aria-pressed="true"><canvas width="36" height="60"></canvas>Mira</button>
-      <button class="hero" data-k="boy" aria-pressed="false"><canvas width="36" height="60"></canvas>Theo</button>
+      <button class="hero" data-k="girl" aria-pressed="true"><canvas width="36" height="60"></canvas>Long hair</button>
+      <button class="hero" data-k="boy" aria-pressed="false"><canvas width="36" height="60"></canvas>Short hair</button>
+    </div>
+    <div class="maker">
+      <label class="mk-row" for="heroNameIn"><span>Name</span><input id="heroNameIn" maxlength="14" autocomplete="off" spellcheck="false" placeholder="Mira"></label>
+      <div class="mk-row"><span id="skinL">Skin</span><div class="sw" id="skinS" role="group" aria-labelledby="skinL"></div></div>
+      <div class="mk-row"><span id="hairL">Hair</span><div class="sw" id="hairS" role="group" aria-labelledby="hairL"></div></div>
+      <div class="mk-row"><span id="fitL">Outfit</span><div class="sw" id="fitS" role="group" aria-labelledby="fitL"></div></div>
     </div>
     <div class="row"><button class="btn primary" id="newB">Start a new adventure</button><button class="btn" id="contB" hidden>Continue</button></div>
     <div class="keys"><b>A D</b> or arrows walk · <b>W</b> or space jump and swim · <b>hold left click</b> break · <b>F</b> or click a villain to attack · <b>T</b> or click a person or creature to talk · <b>X</b> eat, drink or ride what you hold (food, potion, broomstick) · in the magic lift or on a broom, hold <b>W</b> to go up and <b>S</b> to go down · <b>right click</b> a chest to open it or a bed to sleep at night · <b>Q</b> cast a spell · <b>R</b> switch spell (teachers teach new spells) · <b>right click</b> build · <b>1–9</b> or wheel pick a block · <b>E</b> craft. On a phone, use the on-screen buttons and tap the world.</div>
@@ -137,6 +160,10 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
   <div class="card" role="dialog" aria-labelledby="tName">
     <div class="head"><h2 id="tName"></h2><span id="tTier" class="tier"></span></div>
     <p id="tText"></p>
+    <div id="tChat" hidden>
+      <div id="tLog" class="chatlog" aria-live="polite"></div>
+      <form id="tForm" class="chatform"><input id="tIn" maxlength="200" autocomplete="off" spellcheck="true" aria-label="Your message" placeholder="Type something to say…"><button class="btn primary" id="tSend">Send</button></form>
+    </div>
     <div class="row" id="tActs"></div>
   </div>
 </div>
@@ -582,7 +609,9 @@ let flying=false,flew={once:false,high:false,ocean:false},boltHits=0,jamesOut=fa
 let seed=4242,world=gen(seed),hero='girl',inv={},order=[],sel=0,got=new Set(),done=new Set(),placed=0,started=false,won=false,touchMode='mine',kills=0,bossDown=false,foes=[],fx=[],swing=0,atkCd=0,age=0,spawnT=0,played=0,shownAge=0;
 let ageBase=10; // age at the start of calendar year 1
 const heroAge=()=>ageBase+Math.floor(dayT/(DAY*125)); // one birthday per calendar year: 125 days, about 10 hours
-const heroName=()=>hero==='girl'?'Mira':'Theo';
+let custom=null; // the player's own name, skin, hair and outfit
+const heroName=()=>custom?.name||(hero==='girl'?'Mira':'Theo');
+const baseLook=()=>custom?{...LOOK[hero],skin:custom.skin,hair:custom.hair,shirt:custom.shirt,pants:custom.pants}:{...LOOK[hero]};
 const stage=a=>a<13?'kid':a<18?'teen':a<60?'grown-up':'elder';
 function renderAge(){const a=heroAge(),c=cal();$('age').textContent=`${heroName()} · age ${a} · ${stage(a)}`;$('cal').textContent=`Day ${c.d} · Week ${c.w} · Month ${c.m} · Year ${c.y}${isNight()?' · night':''}${lordBackT>0&&lordLives>0?` · Vorgath returns in ${Math.ceil(lordBackT/60)} min`:''}`}
 const get=(x,y)=>x<0||x>=W||y>=H?BEDROCK:y<0?AIR:world.t[y*W+x];
@@ -601,11 +630,11 @@ function near(id){const cx=Math.floor(p.x+p.w/2),cy=Math.floor(p.y+p.h/2);for(le
 /* ---------- save ---------- */
 function b64(a){let s='';for(let i=0;i<a.length;i+=8192)s+=String.fromCharCode.apply(null,a.subarray(i,i+8192));return btoa(s)}
 function unb64(s){const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
-function save(){if(!started)return;try{localStorage.setItem(KEY,JSON.stringify({seed,hero,t:b64((dim==='over'?world:over).t),rt:(dim==='realm'?world:realm)?b64((dim==='realm'?world:realm).t):null,dim,overPos,wardenDown,drakeDown,star2:1,visitedRealm,inv,order,got:[...got],done:[...done],placed,won,kills,bossDown,played,hp:p.hp,school:1,L,lessonStart,companion,vexBeaten,pals:npcs.map(n=>[n.id,n.f,n.chatYear,n.home,n.resident]),town,magic:1,v6:1,v27:1,coins,outfit,outfits:[...outfits],dayT,lordDown,invWins,traded,chests,v7:1,v8:1,survived,disasterT,house,hpts,cupWins,sleptDorm,tl:npcs.filter(n=>n.lessons).map(n=>[n.id,n.L]),hw:npcs.filter(n=>n.hw).map(n=>[n.id,n.hw]),tamed:[...tamed],wildSeen:[...wildSeen],banished:[...banished],fallen:fallenStudents,saplings,mp:p.mp,ageBase,learned:[...learned],food,flew,boltHits,jamesOut,jamesBeaten,malfoyOut,malfoyDown,duelWins,shooed,pots,seen,lordLives,lordLvl,lordBackT,phantoms,v9:1,p:{x:p.x,y:p.y}}))}catch(e){}}
+function save(){if(!started)return;try{localStorage.setItem(KEY,JSON.stringify({seed,hero,custom,t:b64((dim==='over'?world:over).t),rt:(dim==='realm'?world:realm)?b64((dim==='realm'?world:realm).t):null,dim,overPos,wardenDown,drakeDown,star2:1,visitedRealm,inv,order,got:[...got],done:[...done],placed,won,kills,bossDown,played,hp:p.hp,school:1,L,lessonStart,companion,vexBeaten,pals:npcs.map(n=>[n.id,n.f,n.chatYear,n.home,n.resident]),town,magic:1,v6:1,v27:1,coins,outfit,outfits:[...outfits],dayT,lordDown,invWins,traded,chests,v7:1,v8:1,survived,disasterT,house,hpts,cupWins,sleptDorm,tl:npcs.filter(n=>n.lessons).map(n=>[n.id,n.L]),hw:npcs.filter(n=>n.hw).map(n=>[n.id,n.hw]),tamed:[...tamed],wildSeen:[...wildSeen],banished:[...banished],fallen:fallenStudents,saplings,mp:p.mp,ageBase,learned:[...learned],food,flew,boltHits,jamesOut,jamesBeaten,malfoyOut,malfoyDown,duelWins,shooed,pots,seen,lordLives,lordLvl,lordBackT,phantoms,v9:1,p:{x:p.x,y:p.y}}))}catch(e){}}
 function readSave(){try{const s=JSON.parse(localStorage.getItem(KEY));return s&&s.t?s:null}catch(e){return null}}
 const widen=(w,t)=>{for(let y=0;y<H;y++)w.t.set(t.subarray(y*RW,y*RW+RW),y*W)}; // a save from the 640-wide world
 function load(s){seed=s.seed;world=gen(seed);const t=unb64(s.t);if(t.length===world.t.length)world.t=t;else if(t.length===RW*H){widen(world,t);buildBridge(world)}
-  hero=s.hero;inv={};for(const k in s.inv)inv[+k]=s.inv[k];order=s.order;got=new Set(s.got);done=new Set(s.done);placed=s.placed;won=s.won;p.x=s.p.x;p.y=s.p.y;kills=s.kills||0;bossDown=!!s.bossDown;p.hp=s.hp||p.max;played=s.played||0;shownAge=heroAge();
+  hero=s.hero;custom=s.custom||null;inv={};for(const k in s.inv)inv[+k]=s.inv[k];order=s.order;got=new Set(s.got);done=new Set(s.done);placed=s.placed;won=s.won;p.x=s.p.x;p.y=s.p.y;kills=s.kills||0;bossDown=!!s.bossDown;p.hp=s.hp||p.max;played=s.played||0;shownAge=heroAge();
   if(!s.v9){buildSchool(world);plantHerbs(world,Math.random);if(s.dim!=='realm'&&!boxFree(p,p.x,p.y))spawn()}
   if(!s.v27){buildUpper(world);buildHut(world)} // saves from before the bigger academy and Hagrid's hut // saves from before the new academy
   npcs=makeNPCs();L=s.L||0;lessonStart=s.lessonStart||0;companion=s.companion||null;vexBeaten=!!s.vexBeaten;
@@ -1044,7 +1073,9 @@ function talkActs(n){
           const left=k-n.hw.i;renderTalk(`Well done! You earn ${c} coins${house?` and 5 points for ${HOUSES[house].name}`:''}. ${left?`You have ${left} more homework ${left>1?'tasks':'task'} from me this week.`:'That is all my homework for this week. See you next week!'}`)}})}}
   }else{
     if(n.rival&&!vexBeaten)a.push({l:'Accept the duel',f:()=>duel()});
-    a.push({l:'Chat',f:()=>{
+    if(chatting){return[{l:'Conclude',f:concludeChat}]} // mid-conversation: only Conclude
+    if(!(n.rival&&!vexBeaten&&n.f<0))a.push({l:'Chat',f:()=>startChat(n)});
+    a.push({l:'Quick chat',f:()=>{
       if(n.rival&&!vexBeaten&&n.f<0)return renderTalk('Talk is cheap. Duel me!');
       if(n.chatYear===dayNum())return renderTalk('We already talked today. Come back tomorrow.');
       n.chatYear=dayNum();friend(n,1,`You talk for a while. ${n.name} smiles.`);
@@ -1062,12 +1093,62 @@ function renderTalk(msg){
   const n=talking;$('talk').hidden=!n;if(!n)return;
   $('tName').textContent=n.name;
   const [tl,tc]=n.teacher?[n.head?'Headmistress':n.medic?'Medic · Hospital wing':n.subject+(n.hoh?` · Head of ${HOUSES[n.hoh].name}`:''),'']:tierOf(n);$('tTier').textContent=tl;$('tTier').className='tier '+tc;
-  $('tText').textContent=msg||lineOf(n);
+  $('tText').textContent=msg||lineOf(n);$('tText').hidden=!!chatting;$('tChat').hidden=!chatting;
   acts=talkActs(n);
   $('tActs').innerHTML=acts.map((a,i)=>`<button class="btn${i===0&&!a.d?' primary':''}" data-a="${i}"${a.d?' disabled':''}>${a.l}</button>`).join('');
 }
 function openTalk(n){mining=false;for(const k in keys)keys[k]=false;talking=n;n.face=Math.sign(p.x-n.x)||1;renderTalk()}
-function closeTalk(){talking=null;$('talk').hidden=true}
+function closeTalk(){chatAbort?.abort();chatting=null;talking=null;$('talk').hidden=true}
+/* ---------- real conversations: type to friends; Claude plays them when the page can ask Claude, simple built-in replies otherwise ---------- */
+let chatting=null,chatAbort=null,chatAI=null;
+(async()=>{try{chatAI=await window.claude?.use?.('sample')||null}catch(e){chatAI=null}})();
+function chatBubble(who,text,me){const d=document.createElement('div'),w=document.createElement('span'),t=document.createElement('span');d.className='msg '+(me?'me':'them');w.className='who';w.textContent=who;t.textContent=text;d.append(w,t);$('tLog').append(d);$('tLog').scrollTop=$('tLog').scrollHeight;return t}
+function startChat(n){chatting={n,turns:[]};$('tLog').innerHTML='';renderTalk();chatBubble(n.name,lineOf(n),false);chatting.turns.push({role:'assistant',content:lineOf(n)});$('tIn').value='';$('tIn').focus()}
+function concludeChat(){const n=chatting?.n,talked=chatting?.turns.some(t=>t.role==='user');chatAbort?.abort();chatting=null;if(!n)return;
+  if(!talked)return renderTalk(`${n.name} waves. "Bye for now!"`);
+  if(n.chatYear===dayNum())return renderTalk(`"That was fun! See you around, ${heroName()}."`);
+  n.chatYear=dayNum();friend(n,1,`You had a real talk with ${n.name}. ${n.name} smiles. You are better friends now.`)}
+function chatPersona(n){
+  const [tl]=tierOf(n);
+  return `You are ${n.name}, a student at Brightwater Academy, a school of magic in the cozy pixel adventure game "Summit & Sea". Stay in character as ${n.name} and talk with the player, whose name is ${heroName()}.
+How ${n.name} talks (examples): ${n.lines.map(l=>'"'+l+'"').join(' ')}
+${n.name} feels about ${heroName()}: ${tl}${n.rival&&!vexBeaten?' (you are their rival and want a duel)':''}. Favourite thing: ${nameOf(n.likes)}.
+World facts you can mention: the academy has five houses (Emberclaw, Tidecrest, Stonehorn, Galewing, Duskbloom) and a House Cup; teachers include Headmistress Orla and Hagrid the animals teacher; the Dark Lord Vorgath rules a fortress far east; Demenors drift in at night and only the Silver Axolotl spell shoos them; there are moonflowers, dragons in the Starfall Realm, a volcano called Mount Cinder, and friendly goblins in Mudhollow.
+What is happening in ${heroName()}'s adventure right now: ${chatFacts()}.
+How to talk: really think about what ${heroName()} just said and answer THAT, like a real friend would. If they ask a question, give a real answer with your own opinion or a small story from your life at the academy. Remember everything said earlier in this chat and refer back to it. Notice how they feel and react kindly. Sometimes ask a follow-up question back. Never give the same kind of answer twice, and never just change the subject.
+Rules: 1 to 3 short sentences (under 60 words), warm and simple enough for a young kid, no scary or grown-up topics, no links, no emojis, never mention being an AI or a game character. Reply with only ${n.name}'s words, no quotation marks or name label.`}
+function chatFacts(){ // a little of the player's real progress, so friends can talk about it
+  const f=[`${heroName()} is ${heroAge()} years old`,house?`in ${HOUSES[house].name} house`:'not in a house yet',`has ${coins} coins`,isNight()?'it is night':'it is daytime',dim==='realm'?'you are both in the Starfall Realm':'you are at the academy'];
+  const pets=[...tamed].map(id=>CRE_DEFS.find(d=>d.id===id)?.name).filter(Boolean);if(pets.length)f.push(`their pets: ${pets.join(', ')}`);
+  if(bossDown)f.push('they beat Grimshade the goblin chief');if(wardenDown)f.push('they beat the Void Warden');if(lordLives<100)f.push(`they have beaten Vorgath ${100-lordLives} times`);
+  if(malfoyDown)f.push('they beat the real Dark Lord, Lucus Malfoy');if(fallenStudents.length)f.push(`classmates who fell in the great battle: ${fallenStudents.join(', ')}`);
+  if(town)f.push(`they founded a town called ${town.name}`);if(learned.size)f.push(`spells they know: ${[...learned].join(', ')}`);
+  return f.join('; ')}
+function fallbackReply(n,msg){ // simple replies when Claude is not available (for example on the public website)
+  const m=msg.toLowerCase(),pick=a=>a[Math.random()*a.length|0];
+  if(/\b(hi|hello|hey|yo)\b/.test(m))return pick([`Hi ${heroName()}!`,`Hey! Nice to see you.`,`Hello there, ${heroName()}!`]);
+  if(/how are you|how r u|how's it going/.test(m))return pick(['I am great, thanks! Classes were fun today.','Pretty good! A bit tired from flying lessons.','Happy! Are you having a good day?']);
+  if(/name/.test(m))return `I am ${n.name}! And you are ${heroName()}, right?`;
+  if(/like|favou?rite|love/.test(m))return `I really love ${nameOf(n.likes).toLowerCase()}. What do you like?`;
+  if(/dark lord|vorgath|malfoy/.test(m))return pick(['Vorgath scares me a bit. I am glad you are brave.','Everyone says you can beat the Dark Lord!']);
+  if(/demenor/.test(m))return 'Brr, Demenors make me feel so cold. Learn the Silver Axolotl spell from Professor Bosco!';
+  if(/house|cup/.test(m))return 'I hope our house wins the House Cup this week!';
+  if(/\?$/.test(m))return pick(['Hmm, good question! I am not sure.','Maybe! What do you think?','I have no idea, but it sounds exciting!']);
+  if(/bye|see you|later/.test(m))return 'Bye! Press Conclude when you are ready to go.';
+  return pick([...n.lines.slice(1),'That is so cool!','Really? Tell me more!','Ha! You are funny.'])}
+$('tIn').addEventListener('keydown',e=>e.stopPropagation()); // typing never moves the hero
+$('tForm').addEventListener('submit',async e=>{e.preventDefault();const box=$('tIn'),msg=box.value.trim().slice(0,200);if(!chatting||!msg||chatAbort)return;
+  const n=chatting.n,c=chatting;box.value='';chatBubble(heroName(),msg,true);c.turns.push({role:'user',content:msg});c.turns=c.turns.slice(-14);
+  const out=chatBubble(n.name,`${n.name} is thinking…`,false);out.classList.add('thinking');$('tSend').disabled=true;
+  let reply='';
+  if(chatAI){chatAbort=new AbortController();
+    try{const turns=c.turns[0].role==='user'?c.turns:c.turns.slice(1); // turns must start and end on the player
+      reply=(await chatAI([{role:'user',content:chatPersona(n)+(c.turns[0].role==='assistant'?`\nYou started this chat by saying: "${c.turns[0].content}"`:'')},...turns],{effort:'low',cache:false,signal:chatAbort.signal,onText:({text})=>{out.classList.remove('thinking');out.textContent=text}})).text.trim()} // the default model thinks a moment before it answers
+    catch(err){if(err?.code==='cancelled'){chatAbort=null;$('tSend').disabled=false;return}if(['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed'].includes(err?.code))chatAI=null;reply=''}
+    chatAbort=null}
+  if(chatting!==c)return; // the talk was closed meanwhile
+  if(!reply)reply=fallbackReply(n,msg);
+  out.classList.remove('thinking');out.textContent=reply;c.turns.push({role:'assistant',content:reply});$('tSend').disabled=false;box.focus();$('tLog').scrollTop=$('tLog').scrollHeight});
 function duel(n=npcById('vex')){
   closeTalk();n.dueling=true;
   if(n.rival){foes.push(makeFoe('rival',n.x,n.y-.05));toast('Vex: "Finally! Let\'s see what you\'ve got."');return}
@@ -1709,7 +1790,7 @@ const OUTFITS={
   armor:{name:'Knight armor',price:60,perk:'Every hit hurts you less.',look:{shirt:'#9aa0a6',pants:'#6d7278',hat:'helm',belt:'#c0395b'}},
   cape:{name:'Royal cape',price:80,perk:'Look like a true ruler.',look:{shirt:'#f4f0e6',cape:'#a02040',hat:'crown'}},
 };
-const heroLook=()=>{const a=armorWorn(),l=outfit?{...LOOK[hero],...OUTFITS[outfit].look}:a?{...LOOK[hero],shirt:ARMORS[a].c,hat:'helm',hatC:ARMORS[a].c}:{...LOOK[hero]};if(house)l.badge=HOUSES[house].color;return l};
+const heroLook=()=>{const a=armorWorn(),l=outfit?{...baseLook(),...OUTFITS[outfit].look}:a?{...baseLook(),shirt:ARMORS[a].c,hat:'helm',hatC:ARMORS[a].c}:baseLook();if(house)l.badge=HOUSES[house].color;return l};
 const VALUE={[LOG]:1,[PLANKS]:1,[STONE]:1,[SAND]:1,[SNOW]:1,[COALI]:2,[IRON]:3,[IRONBAR]:6,[CRYSTALI]:15,[CORAL]:2,[MOONPETAL]:2,[GLASS]:2,[BRICK]:2,[WORMSKIN]:3,[MUSHROOM]:2,[HERB]:1,[APPLE]:1,[BREAD]:2,[STEW]:4,[BASALT]:2,[STARSHARD]:8,[STARFRUIT]:3,[DARKARMOR]:60,[SHROOM]:2,[ARROW]:1,[POT_HEAL]:6,[POT_STR]:6,[POT_SPEED]:6,[POT_SIGHT]:5,[WOODSWORD]:2,[STONESWORD]:4,[IRONSWORD]:10,[SPEAR]:8,[BOW]:5,[CRYSTALSWORD]:25,[LAVABLADE]:35,[STARSWORD]:40,[VOIDHAMMER]:50,[LEATHER]:8,[IRONARMOR]:25,[CRYSTALARMOR]:45,[STARARMOR]:60};
 const WARES=[[BOTTLE,2],[BREAD,4],[HERB,2],[WORMSKIN,5],[MUSHROOM,4],[MOONPETAL,6],[IRONBAR,10],[CAULDRON,14],[CHEST,6],[POT_HEAL,15],[POT_STR,18],[POT_SPEED,15],[ARROW,3,5],[BOW,12],[SPEAR,18],[LEATHER,20],[IRONARMOR,55]];
 // swaps with Grubb the trader: 6 of these each day, new ones every morning (no loops, so nothing can be farmed)
@@ -2514,18 +2595,34 @@ addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 addEventListener('pagehide',save);
 
 /* ---------- start screen ---------- */
-document.querySelectorAll('.hero').forEach(b=>{
-  const g=b.querySelector('canvas').getContext('2d');drawHero(g,7,5,3,LOOK[b.dataset.k],1,0,false);
-  b.onclick=()=>{hero=b.dataset.k;document.querySelectorAll('.hero').forEach(o=>o.setAttribute('aria-pressed',o===b))};
-});
+const SKIN_C=[['Light','#f6d3b3'],['Peach','#f1c29a'],['Tan','#d9a273'],['Brown','#b97d52'],['Dark brown','#8d5a3b'],['Deep brown','#5c3a24']];
+const HAIR_C=[['Black','#1c1c1c'],['Dark brown','#3a2716'],['Auburn','#7a3f1d'],['Copper','#b5651d'],['Blonde','#e0a43a'],['Platinum','#e8e0c0'],['Pink','#d9578a'],['Blue','#3f7fd1']];
+const FITS=[['Red and navy','#e2574c','#3b4a7a'],['Blue and brown','#2f80c9','#6b5534'],['Green and tan','#4f9a46','#a68a5a'],['Purple and grey','#7a5ab8','#5a5f6a'],['Yellow and black','#e8b630','#2a2a30'],['Pink and white','#e88aa8','#e8eef4']];
+const mk={skin:1,hair:2,fit:0}; // what is picked on the start screen
+const makerLook=k=>({...LOOK[k],skin:SKIN_C[mk.skin][1],hair:HAIR_C[mk.hair][1],shirt:FITS[mk.fit][1],pants:FITS[mk.fit][2]});
+const cleanName=v=>v.replace(/[<>&"]/g,'').trim().slice(0,14);
+function drawPicks(){
+  document.querySelectorAll('.hero').forEach(b=>{const cv=b.querySelector('canvas'),g=cv.getContext('2d');g.clearRect(0,0,cv.width,cv.height);drawHero(g,7,5,3,makerLook(b.dataset.k),1,0,false)});
+  for(const k of ['skin','hair','fit'])$(k==='fit'?'fitS':k+'S').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',i===mk[k]));
+  $('heroNameIn').placeholder=hero==='girl'?'Mira':'Theo';
+}
+for(const [id,list,key] of [['skinS',SKIN_C,'skin'],['hairS',HAIR_C,'hair'],['fitS',FITS,'fit']]){
+  $(id).innerHTML=list.map((c,i)=>`<button type="button" data-i="${i}" aria-label="${c[0]}" title="${c[0]}" style="background:${c[2]?`linear-gradient(${c[1]} 58%,${c[2]} 58%)`:c[1]}"></button>`).join('');
+  $(id).onclick=e=>{const b=e.target.closest('button');if(b){mk[key]=+b.dataset.i;drawPicks()}};
+}
+document.querySelectorAll('.hero').forEach(b=>{b.onclick=()=>{hero=b.dataset.k;document.querySelectorAll('.hero').forEach(o=>o.setAttribute('aria-pressed',o===b));drawPicks()}});
 const saved=readSave();
+if(saved?.custom){const c=saved.custom,at=(l,v)=>Math.max(0,l.findIndex(x=>x[1]===v)); // show the saved hero on the start screen
+  mk.skin=at(SKIN_C,c.skin);mk.hair=at(HAIR_C,c.hair);mk.fit=Math.max(0,FITS.findIndex(f=>f[1]===c.shirt));$('heroNameIn').value=c.name||'';
+  hero=saved.hero;document.querySelectorAll('.hero').forEach(o=>o.setAttribute('aria-pressed',o.dataset.k===hero))}
+drawPicks();
 if(saved){$('contB').hidden=false;$('newB').textContent='New adventure (replaces save)'}
 function begin(){
   started=true;$('start').hidden=true;['log','top','bar'].forEach(i=>$(i).hidden=false);
   if(matchMedia('(pointer: coarse)').matches){$('tl').hidden=false;$('tr').hidden=false}
   p.breath=maxAir();ui();renderHP();renderAge();renderSpell();renderCoins();
 }
-$('newB').onclick=()=>{seed=Math.random()*1e9|0;world=gen(seed);inv={};order=[];got=new Set();done=new Set();placed=0;won=false;sel=0;kills=0;bossDown=false;foes=[];fx=[];age=0;played=0;shownAge=10;p.hp=p.max;npcs=makeNPCs();hwW=-1;malfoyOut=false;malfoyDown=false;duelWins=0;shooed=0;chill=0;L=0;lessonStart=0;companion=null;vexBeaten=false;creatures=makeCreatures();tamed=new Set();wildSeen=new Set();banished=new Set();saplings=[];fallenStudents=[];battle=null;bolts=[];town=null;villagers=[];coins=0;outfit=null;outfits=new Set();dayT=DAY*.1;lordDown=false;invWins=0;traded=false;invasion=null;shots=[];chests={};house=null;hpts={ember:0,tide:0,stone:0,gale:0,dusk:0};cupWins=0;sleptDorm=false;students=makeStudents();dim='over';realm=null;over=null;overPos=null;wardenDown=false;drakeDown=false;visitedRealm=false;portalCd=0;disasterT=240;pending=null;eruption=0;bombs=[];cooling=[];tsunami=null;survived=false;shake=0;buff={str:0,speed:0,sight:0};gobs=makeGobs();p.mp=p.mpMax;spellIdx=0;food=100;starveT=0;hungryWarned=false;foodShown=-1;ageBase=10;learned=new Set();shieldT=0;flying=false;flew={once:false,high:false,ocean:false};boltHits=0;jamesOut=false;jamesBeaten=false;pots={};seen={desert:false,frost:false,temple:false,icecave:false};lordLives=100;lordLvl=0;lordBackT=0;phantoms=0;spawn();begin();
+$('newB').onclick=()=>{custom={name:cleanName($('heroNameIn').value),skin:SKIN_C[mk.skin][1],hair:HAIR_C[mk.hair][1],shirt:FITS[mk.fit][1],pants:FITS[mk.fit][2]};seed=Math.random()*1e9|0;world=gen(seed);inv={};order=[];got=new Set();done=new Set();placed=0;won=false;sel=0;kills=0;bossDown=false;foes=[];fx=[];age=0;played=0;shownAge=10;p.hp=p.max;npcs=makeNPCs();hwW=-1;malfoyOut=false;malfoyDown=false;duelWins=0;shooed=0;chill=0;L=0;lessonStart=0;companion=null;vexBeaten=false;creatures=makeCreatures();tamed=new Set();wildSeen=new Set();banished=new Set();saplings=[];fallenStudents=[];battle=null;bolts=[];town=null;villagers=[];coins=0;outfit=null;outfits=new Set();dayT=DAY*.1;lordDown=false;invWins=0;traded=false;invasion=null;shots=[];chests={};house=null;hpts={ember:0,tide:0,stone:0,gale:0,dusk:0};cupWins=0;sleptDorm=false;students=makeStudents();dim='over';realm=null;over=null;overPos=null;wardenDown=false;drakeDown=false;visitedRealm=false;portalCd=0;disasterT=240;pending=null;eruption=0;bombs=[];cooling=[];tsunami=null;survived=false;shake=0;buff={str:0,speed:0,sight:0};gobs=makeGobs();p.mp=p.mpMax;spellIdx=0;food=100;starveT=0;hungryWarned=false;foodShown=-1;ageBase=10;learned=new Set();shieldT=0;flying=false;flew={once:false,high:false,ocean:false};boltHits=0;jamesOut=false;jamesBeaten=false;pots={};seen={desert:false,frost:false,temple:false,icecave:false};lordLives=100;lordLvl=0;lordBackT=0;phantoms=0;spawn();begin();
   toast('Mountains to the east, ocean to the west. Start by chopping a tree!');save()};
 $('contB').onclick=()=>{load(saved);begin();toast('Welcome back!')};
 </script>
