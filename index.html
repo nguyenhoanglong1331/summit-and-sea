@@ -182,7 +182,7 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 <script>
 'use strict';
 const TS=24, W=1000, H=140, SEA=70, KEY='summit-sea-save-v1';
-const AIR=0,GRASS=1,DIRT=2,STONE=3,SAND=4,WATER=5,LOG=6,LEAVES=7,SNOW=8,COAL=9,IRON=10,PLANKS=11,GLASS=12,BRICK=13,CORAL=14,BENCH=15,FURNACE=16,CRYSTAL=17,BEDROCK=18,MOON=19,BANNER=20,CAULDRON=21,DARK=22,SHROOM=23,CHEST=24,BED=25,AETHER=26,STARMOSS=27,STARORE=28,STARLEAF=29,PORTAL=30,LAVA=31,BASALT=32,HERB=33,LIFT=34,CACTUS=35,ICE=36,SANDSTONE=37,STARBLOOM=38,BOOKSHELF=39;
+const AIR=0,GRASS=1,DIRT=2,STONE=3,SAND=4,WATER=5,LOG=6,LEAVES=7,SNOW=8,COAL=9,IRON=10,PLANKS=11,GLASS=12,BRICK=13,CORAL=14,BENCH=15,FURNACE=16,CRYSTAL=17,BEDROCK=18,MOON=19,BANNER=20,CAULDRON=21,DARK=22,SHROOM=23,CHEST=24,BED=25,AETHER=26,STARMOSS=27,STARORE=28,STARLEAF=29,PORTAL=30,LAVA=31,BASALT=32,HERB=33,LIFT=34,CACTUS=35,ICE=36,SANDSTONE=37,STARBLOOM=38,BOOKSHELF=39,SAPLING=40;
 const STICK=100,COALI=101,IRONBAR=102,CRYSTALI=103,MOONPETAL=104,WAND=116,BOOK_MEND=117,BOOK_FLOAT=118,WORMSKIN=105,MUSHROOM=106,POT_HEAL=130,POT_STR=131,POT_SPEED=132,POT_SIGHT=133,WOODPICK=110,STONEPICK=111,IRONPICK=112,WOODSWORD=113,STONESWORD=114,IRONSWORD=115,STARSWORD=119,STARSHARD=107,SNORKEL=120,CROWN=121,APPLE=140,BREAD=141,STEW=142,BROOM=122,BOTTLE=143,WATERB=144,SPEAR=145,CRYSTALSWORD=146,LAVABLADE=147,VOIDHAMMER=148,BOW=149,ARROW=150,LEATHER=151,IRONARMOR=152,CRYSTALARMOR=153,STARARMOR=154,STARFRUIT=155,DARKARMOR=156;
 // h = seconds to break by hand, t = pickaxe tier needed, d = what it drops
 const B={
@@ -190,7 +190,7 @@ const B={
   [LOG]:{n:'Wood log',h:1.2,t:0},[LEAVES]:{n:'Leaves',h:.25,t:0},[SNOW]:{n:'Snow',h:.4,t:0},[COAL]:{n:'Coal ore',h:2,t:1,d:COALI},
   [IRON]:{n:'Iron ore',h:2.5,t:2},[PLANKS]:{n:'Planks',h:1,t:0},[GLASS]:{n:'Glass',h:.5,t:0},[BRICK]:{n:'Stone bricks',h:2,t:1},
   [CORAL]:{n:'Coral',h:.4,t:0},[BENCH]:{n:'Workbench',h:1,t:0},[FURNACE]:{n:'Furnace',h:2,t:1},[CRYSTAL]:{n:'Crystal ore',h:3,t:3,d:CRYSTALI},
-  [BEDROCK]:{n:'Bedrock',h:-1,t:9},[MOON]:{n:'Moonflower',h:.2,t:0,d:MOONPETAL},[BANNER]:{n:'Town banner',h:-1,t:9},[CAULDRON]:{n:'Cauldron',h:1.5,t:1},[DARK]:{n:'Darkstone',h:-1,t:9},[SHROOM]:{n:'Glow mushroom',h:.2,t:0,d:MUSHROOM},[CHEST]:{n:'Chest',h:1,t:0},[BED]:{n:'Bed',h:.8,t:0},[AETHER]:{n:'Aether stone',h:1.5,t:1},[STARMOSS]:{n:'Star moss',h:.5,t:0},[STARORE]:{n:'Star ore',h:3,t:3,d:STARSHARD},[STARLEAF]:{n:'Starleaf',h:.25,t:0},[PORTAL]:{n:'Portal',h:-1,t:9},[LAVA]:{n:'Lava',h:-1,t:9},[BASALT]:{n:'Basalt',h:1.8,t:1},[HERB]:{n:'Herb',h:.2,t:0},[LIFT]:{n:'Magic lift',h:-1,t:9},[CACTUS]:{n:'Cactus',h:.6,t:0},[ICE]:{n:'Ice',h:.8,t:0},[SANDSTONE]:{n:'Sandstone',h:1.6,t:1},[STARBLOOM]:{n:'Starbloom',h:.2,t:0,d:STARFRUIT},[BOOKSHELF]:{n:'Bookshelf',h:1,t:0}
+  [BEDROCK]:{n:'Bedrock',h:-1,t:9},[MOON]:{n:'Moonflower',h:.2,t:0,d:MOONPETAL},[BANNER]:{n:'Town banner',h:-1,t:9},[CAULDRON]:{n:'Cauldron',h:1.5,t:1},[DARK]:{n:'Darkstone',h:-1,t:9},[SHROOM]:{n:'Glow mushroom',h:.2,t:0,d:MUSHROOM},[CHEST]:{n:'Chest',h:1,t:0},[BED]:{n:'Bed',h:.8,t:0},[AETHER]:{n:'Aether stone',h:1.5,t:1},[STARMOSS]:{n:'Star moss',h:.5,t:0},[STARORE]:{n:'Star ore',h:3,t:3,d:STARSHARD},[STARLEAF]:{n:'Starleaf',h:.25,t:0},[PORTAL]:{n:'Portal',h:-1,t:9},[LAVA]:{n:'Lava',h:-1,t:9},[BASALT]:{n:'Basalt',h:1.8,t:1},[HERB]:{n:'Herb',h:.2,t:0},[LIFT]:{n:'Magic lift',h:-1,t:9},[CACTUS]:{n:'Cactus',h:.6,t:0},[ICE]:{n:'Ice',h:.8,t:0},[SANDSTONE]:{n:'Sandstone',h:1.6,t:1},[STARBLOOM]:{n:'Starbloom',h:.2,t:0,d:STARFRUIT},[BOOKSHELF]:{n:'Bookshelf',h:1,t:0},[SAPLING]:{n:'Sapling',h:.1,t:0}
 };
 const ITEM={[STICK]:'Stick',[COALI]:'Coal',[IRONBAR]:'Iron bar',[CRYSTALI]:'Crystal',[WOODPICK]:'Wooden pickaxe',[STONEPICK]:'Stone pickaxe',[IRONPICK]:'Iron pickaxe',[WOODSWORD]:'Wooden sword',[STONESWORD]:'Stone sword',[IRONSWORD]:'Iron sword',[STARSWORD]:'Star sword',[STARSHARD]:'Star shard',[SNORKEL]:'Snorkel',[CROWN]:'Crystal Crown',[MOONPETAL]:'Moon petal',[WAND]:'Magic wand',[BOOK_MEND]:'Book of Mending',[BOOK_FLOAT]:'Book of Floating',[WORMSKIN]:'Worm skin',[MUSHROOM]:'Glow mushroom',[POT_HEAL]:'Healing potion',[POT_STR]:'Strength potion',[POT_SPEED]:'Swiftness potion',[POT_SIGHT]:'Night-sight potion',[APPLE]:'Apple',[BREAD]:'Bread',[STEW]:'Herb stew',[BROOM]:'Broomstick',[BOTTLE]:'Glass bottle',[WATERB]:'Water bottle',[SPEAR]:'Spear (long reach)',[CRYSTALSWORD]:'Crystal sword',[LAVABLADE]:'Lava blade (sets villains on fire)',[VOIDHAMMER]:'Void hammer (slow, huge hits)',[BOW]:'Bow (needs arrows)',[ARROW]:'Arrow',[LEATHER]:'Leather armor',[IRONARMOR]:'Iron armor',[CRYSTALARMOR]:'Crystal armor',[STARARMOR]:'Star armor'};
 const TIER=['bare hands','wooden pickaxe','stone pickaxe','iron pickaxe'], SPEED=[1,2,3.5,6];
@@ -287,6 +287,7 @@ function makeTex(id){
     case BANNER:P(7,0,2,16,'#6e4a26');P(9,1,6,6,'#c0395b');P(9,7,4,2,'#c0395b');P(11,3,2,2,'#ffd34d');P(6,0,4,1,'#ffd34d');break;
     case HERB:P(7,6,2,10,'#3f8f4a');P(3,8,4,3,'#5cbf4a');P(9,5,4,3,'#5cbf4a');P(4,4,3,3,'#7fd66a');P(10,9,3,3,'#7fd66a');P(5,2,2,2,'#ffffff');P(11,3,2,2,'#ffffff');break;
     case LIFT:P(0,0,16,16,'rgba(127,200,255,.16)');P(3,3,1,1,'#bfe6ff');P(11,6,1,1,'#ffffff');P(6,11,1,1,'#bfe6ff');P(13,13,1,1,'#e9f7ff');P(8,1,1,1,'#ffffff');break;
+    case SAPLING:P(7,8,2,8,'#6b4a2a');P(3,6,5,3,'#4caf50');P(8,4,5,3,'#5cbf4a');P(6,1,4,4,'#7fd66a');P(7,2,1,1,'#b8f5b0');break;
     case BOOKSHELF:P(0,0,16,16,'#6b4a2a');for(let j=0;j<2;j++){P(1,1+j*8,14,6,'#3a2614');for(let k=0;k<6;k++)P(2+k*2,2+j*8,2,5,['#d9472b','#2f80c9','#6b8f3a','#e0a43a','#7a5ab8','#cfd8e0'][(k+j*3)%6])}break;
     case STARBLOOM:P(7,7,2,9,'#2a8a9a');P(4,11,3,2,'#3fb0b8');P(9,9,3,2,'#3fb0b8');P(4,2,8,5,'#ff9ae6');P(6,1,4,7,'#ff9ae6');P(6,3,4,2,'#fff3a0');P(7,3,2,1,'#ffffff');break;
     case MOON:P(7,7,2,9,'#3f8f4a');P(4,11,3,2,'#4fae45');P(9,9,3,2,'#4fae45');P(5,2,6,5,'#bfe6ff');P(7,1,2,7,'#bfe6ff');P(4,4,8,1,'#bfe6ff');P(7,4,2,1,'#ffffff');P(6,3,1,1,'#e9f7ff');break;
@@ -296,7 +297,7 @@ function makeTex(id){
 for(const id in B)TEX[id]=makeTex(+id);
 /* ---------- 3D look: solid blocks are drawn as cubes with a lit top and a shaded right side ---------- */
 const DEPTH=TS*.4; // ponytail: how deep the cubes look, in pixels; tune here
-const SEE={};for(const id of [AIR,WATER,CORAL,GLASS,MOON,BANNER,SHROOM,CAULDRON,CHEST,BED,PORTAL,HERB,LIFT,STARBLOOM,BOOKSHELF])SEE[id]=1;
+const SEE={};for(const id of [AIR,WATER,CORAL,GLASS,MOON,BANNER,SHROOM,CAULDRON,CHEST,BED,PORTAL,HERB,LIFT,STARBLOOM,BOOKSHELF,SAPLING])SEE[id]=1;
 const cube=id=>!SEE[id];
 const TOPC={};for(const id in TEX){const d=TEX[id].getContext('2d').getImageData(0,0,16,3).data;let c=[0,0,0],n=0;for(let i=0;i<d.length;i+=4)if(d[i+3]>200){c[0]+=d[i];c[1]+=d[i+1];c[2]+=d[i+2];n++}
   if(n)TOPC[id]=`rgb(${c.map(v=>Math.min(255,Math.round(v/n*1.12+14))).join(',')})`}
@@ -586,7 +587,7 @@ const stage=a=>a<13?'kid':a<18?'teen':a<60?'grown-up':'elder';
 function renderAge(){const a=heroAge(),c=cal();$('age').textContent=`${heroName()} · age ${a} · ${stage(a)}`;$('cal').textContent=`Day ${c.d} · Week ${c.w} · Month ${c.m} · Year ${c.y}${isNight()?' · night':''}${lordBackT>0&&lordLives>0?` · Vorgath returns in ${Math.ceil(lordBackT/60)} min`:''}`}
 const get=(x,y)=>x<0||x>=W||y>=H?BEDROCK:y<0?AIR:world.t[y*W+x];
 const set=(x,y,id)=>{world.t[y*W+x]=id};
-const solid=(x,y)=>{const id=get(x,y);return id!==AIR&&id!==WATER&&id!==CORAL&&id!==MOON&&id!==BANNER&&id!==SHROOM&&id!==BED&&id!==PORTAL&&id!==LAVA&&id!==HERB&&id!==LIFT&&id!==STARBLOOM&&id!==BOOKSHELF};
+const solid=(x,y)=>{const id=get(x,y);return id!==AIR&&id!==WATER&&id!==CORAL&&id!==MOON&&id!==BANNER&&id!==SHROOM&&id!==BED&&id!==PORTAL&&id!==LAVA&&id!==HERB&&id!==LIFT&&id!==STARBLOOM&&id!==BOOKSHELF&&id!==SAPLING};
 const p={x:0,y:0,w:.6,h:1.7,vx:0,vy:0,ground:false,face:1,walk:0,breath:12,hp:10,max:10,inv:0,kb:0,hurtT:0,mp:10,mpMax:10,floatT:0,jumpWas:false,air2:false};
 function spawn(){if(dim==='realm'){p.x=world.arrive.x;p.y=world.arrive.y;p.vx=p.vy=0;return}const x=200;for(let y=0;y<H;y++)if(solid(x,y)){p.x=x+.2;p.y=y-p.h-.01;break}p.vx=p.vy=0}
 spawn();
@@ -600,7 +601,7 @@ function near(id){const cx=Math.floor(p.x+p.w/2),cy=Math.floor(p.y+p.h/2);for(le
 /* ---------- save ---------- */
 function b64(a){let s='';for(let i=0;i<a.length;i+=8192)s+=String.fromCharCode.apply(null,a.subarray(i,i+8192));return btoa(s)}
 function unb64(s){const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
-function save(){if(!started)return;try{localStorage.setItem(KEY,JSON.stringify({seed,hero,t:b64((dim==='over'?world:over).t),rt:(dim==='realm'?world:realm)?b64((dim==='realm'?world:realm).t):null,dim,overPos,wardenDown,drakeDown,star2:1,visitedRealm,inv,order,got:[...got],done:[...done],placed,won,kills,bossDown,played,hp:p.hp,school:1,L,lessonStart,companion,vexBeaten,pals:npcs.map(n=>[n.id,n.f,n.chatYear,n.home,n.resident]),town,magic:1,v6:1,v27:1,coins,outfit,outfits:[...outfits],dayT,lordDown,invWins,traded,chests,v7:1,v8:1,survived,disasterT,house,hpts,cupWins,sleptDorm,tl:npcs.filter(n=>n.lessons).map(n=>[n.id,n.L]),hw:npcs.filter(n=>n.hw).map(n=>[n.id,n.hw]),tamed:[...tamed],wildSeen:[...wildSeen],banished:[...banished],fallen:fallenStudents,mp:p.mp,ageBase,learned:[...learned],food,flew,boltHits,jamesOut,jamesBeaten,malfoyOut,malfoyDown,duelWins,shooed,pots,seen,lordLives,lordLvl,lordBackT,phantoms,v9:1,p:{x:p.x,y:p.y}}))}catch(e){}}
+function save(){if(!started)return;try{localStorage.setItem(KEY,JSON.stringify({seed,hero,t:b64((dim==='over'?world:over).t),rt:(dim==='realm'?world:realm)?b64((dim==='realm'?world:realm).t):null,dim,overPos,wardenDown,drakeDown,star2:1,visitedRealm,inv,order,got:[...got],done:[...done],placed,won,kills,bossDown,played,hp:p.hp,school:1,L,lessonStart,companion,vexBeaten,pals:npcs.map(n=>[n.id,n.f,n.chatYear,n.home,n.resident]),town,magic:1,v6:1,v27:1,coins,outfit,outfits:[...outfits],dayT,lordDown,invWins,traded,chests,v7:1,v8:1,survived,disasterT,house,hpts,cupWins,sleptDorm,tl:npcs.filter(n=>n.lessons).map(n=>[n.id,n.L]),hw:npcs.filter(n=>n.hw).map(n=>[n.id,n.hw]),tamed:[...tamed],wildSeen:[...wildSeen],banished:[...banished],fallen:fallenStudents,saplings,mp:p.mp,ageBase,learned:[...learned],food,flew,boltHits,jamesOut,jamesBeaten,malfoyOut,malfoyDown,duelWins,shooed,pots,seen,lordLives,lordLvl,lordBackT,phantoms,v9:1,p:{x:p.x,y:p.y}}))}catch(e){}}
 function readSave(){try{const s=JSON.parse(localStorage.getItem(KEY));return s&&s.t?s:null}catch(e){return null}}
 const widen=(w,t)=>{for(let y=0;y<H;y++)w.t.set(t.subarray(y*RW,y*RW+RW),y*W)}; // a save from the 640-wide world
 function load(s){seed=s.seed;world=gen(seed);const t=unb64(s.t);if(t.length===world.t.length)world.t=t;else if(t.length===RW*H){widen(world,t);buildBridge(world)}
@@ -616,7 +617,7 @@ function load(s){seed=s.seed;world=gen(seed);const t=unb64(s.t);if(t.length===wo
   if(s.jamesOut)npcs.push(mkNPC(NICOLIST));phantoms=s.phantoms||0;
   for(const [id,l] of s.tl||[]){const n=npcById(id);if(n)n.L=l}
   for(const [id,h] of s.hw||[]){const n=npcById(id);if(n)n.hw=h}hwW=-1;
-  flew=s.flew||{once:false,high:false,ocean:false};boltHits=s.boltHits||0;jamesOut=!!s.jamesOut;jamesBeaten=!!s.jamesBeaten;pots=s.pots||{};flying=false;learned=new Set(s.learned||[]);shieldT=0;if(jamesOut)npcs=npcs.filter(n=>n.id!=='james');malfoyOut=!!s.malfoyOut;malfoyDown=!!s.malfoyDown;duelWins=s.duelWins||0;shooed=s.shooed||0;if(malfoyOut)npcs=npcs.filter(n=>n.id!=='lucus');
+  flew=s.flew||{once:false,high:false,ocean:false};boltHits=s.boltHits||0;jamesOut=!!s.jamesOut;jamesBeaten=!!s.jamesBeaten;pots=s.pots||{};saplings=s.saplings||[];flying=false;learned=new Set(s.learned||[]);shieldT=0;if(jamesOut)npcs=npcs.filter(n=>n.id!=='james');malfoyOut=!!s.malfoyOut;malfoyDown=!!s.malfoyDown;duelWins=s.duelWins||0;shooed=s.shooed||0;if(malfoyOut)npcs=npcs.filter(n=>n.id!=='lucus');
   for(const [id,f,c,home,res] of s.pals||[]){const n=npcById(id);if(n){n.f=f;n.chatYear=c;if(res&&town){n.resident=true;n.home=home;n.x=home;n.y=town.y-1.8}}}
   const c=companion&&npcById(companion);if(c){c.x=p.x;c.y=p.y}
   if(!s.magic)plantMoonflowers(world,Math.random); // saves from before magic existed
@@ -818,6 +819,8 @@ function place(){
   if(tx+1>p.x&&tx<p.x+p.w&&ty+1>p.y&&ty<p.y+p.h)return;
   const nb=[get(tx-1,ty),get(tx+1,ty),get(tx,ty-1),get(tx,ty+1)];
   if(!world.bg[ty*W+tx]&&nb.every(v=>v===AIR)){toast('Blocks need something next to them.');return}
+  if(id===SAPLING&&![GRASS,DIRT,STARMOSS].includes(get(tx,ty+1))){toast('Plant saplings on grass or dirt.');return}
+  if(id===SAPLING){saplings.push([tx,ty,60+Math.random()*30,dim==='realm'?1:0]);toast('You planted a sapling. It will grow into a tree in about a minute.')}
   if(id===BANNER){
     if(dim==='realm'){toast('Your town must be built in your home world.');return}
     if(town){toast('You already founded a town. Press G to manage it.');return}
@@ -831,6 +834,7 @@ function breakAt(x,y){
   if([get(x-1,y),get(x+1,y),get(x,y-1)].includes(WATER))set(x,y,WATER);
   add(b.d||id,1);
   if(id===LEAVES&&Math.random()<.2)add(STICK,1);
+  if((id===LEAVES||id===STARLEAF)&&Math.random()<.25){add(SAPLING,1);if(!got.has('sapTip')){got.add('sapTip');toast('You found a sapling! Plant it on grass or dirt and it will grow into a new tree.')}}
   if((id===LEAVES||id===STARLEAF)&&Math.random()<.3){add(APPLE,1);toast('You found an apple!')}
   checkQuests();
 }
@@ -887,7 +891,7 @@ function update(dt){
   combat(dt);
   magic(dt);
   worldTime(dt);
-  hunger(dt);brewTick(dt);explore();
+  hunger(dt);brewTick(dt);saplingTick(dt);explore();
   portalCheck(dt);
   disasters(dt);
   if(dim==='over'){npcUpdate(dt);townUpdate(dt);goblinUpdate(dt);studentUpdate(dt)}
@@ -1232,7 +1236,7 @@ function magic(dt){
       if(k==='stun'){f.stun=big?1:3;f.kb=0}
       if(k==='burn'){f.burn=4;f.burnT=0}
       if(k==='disarm')f.disarm=big?3:8;
-      if(k==='banish'){if(big||f.kind==='demenor')toast('This villain is too powerful to banish!');else if(Math.random()<.25){f.hp=0;toast('Banished! The villain vanishes in a flash of light.')}}
+      if(k==='banish'){if(f.kind==='duelist'||f.kind==='malfoy')toast('Malfoy blocked your attack!');else if(big||f.kind==='demenor')toast('This villain is too powerful to banish!');else if(Math.random()<.25){f.hp=0;toast('Banished! The villain vanishes in a flash of light.')}}
       if(f.hp<=0)defeat(f);
     }
   }
@@ -1765,6 +1769,19 @@ function useCauldron(x,y){
 function splash(x,y){for(let i=0;i<8;i++)fx.push({x:x+.5,y:y+.3,vx:(Math.random()-.5)*3,vy:-2-Math.random()*2,life:.5,col:'#8af09a'})}
 function scoop(){if(order[sel]!==BOTTLE)return false;const t=target(),w=t.ok&&get(t.tx,t.ty)===WATER?1:nearTile(WATER);if(!w)return false;
   take(BOTTLE,1);add(WATERB,1);toast('You scoop up a bottle of water.');ui();return true}
+let saplings=[]; // [x, y, seconds left, 1 if in the Starfall Realm]
+function saplingTick(dt){ // saplings grow into trees, so logs never run out
+  const here=dim==='realm'?1:0;
+  for(const sp of saplings){if(sp[3]!==here)continue;sp[2]-=dt;if(sp[2]>0)continue;
+    const [x,y]=sp;if(get(x,y)!==SAPLING){sp[2]=-99;continue}
+    const h=4+(Math.random()*3|0);let room=true;for(let i=1;i<=h+1;i++)if(get(x,y-i)!==AIR&&get(x,y-i)!==LEAVES)room=false;
+    if(!room){sp[2]=20;continue} // no space yet: try again later
+    for(let i=0;i<h;i++)set(x,y-i,LOG);const top=y-h+1,lf=here?STARLEAF:LEAVES;
+    for(let dy=-2;dy<=1;dy++)for(let dx=-2;dx<=2;dx++)if(Math.abs(dx)+Math.abs(dy)<=3&&get(x+dx,top+dy)===AIR)set(x+dx,top+dy,lf);
+    sp[2]=-99;sparkle(x+.5,y-h/2,['#7fd66a','#ffffff'],16);if(Math.abs(x-p.x)<25)toast('Your sapling grew into a tree!');
+  }
+  saplings=saplings.filter(sp=>sp[2]>-99);
+}
 function brewTick(dt){for(const k in pots){const c=pots[k];if(c.b>=0&&!c.n){c.t-=dt;if(c.t<=0){c.n=c.w;if(k.startsWith(dim+':'))toast(`Your ${nameOf(BREWS[c.b].o).toLowerCase()} has finished brewing! Scoop it out with glass bottles.`)}}
   if(k.startsWith(dim+':')){const [x,y]=k.slice(dim.length+1).split(',').map(Number);if(get(x,y)!==CAULDRON)delete pots[k]}}}
 function drawPots(t){for(const k in pots){if(!k.startsWith(dim+':'))continue;const c=pots[k],[x,y]=k.slice(dim.length+1).split(',').map(Number),sx=x*TS-cam.x,sy=y*TS-cam.y;
@@ -2508,7 +2525,7 @@ function begin(){
   if(matchMedia('(pointer: coarse)').matches){$('tl').hidden=false;$('tr').hidden=false}
   p.breath=maxAir();ui();renderHP();renderAge();renderSpell();renderCoins();
 }
-$('newB').onclick=()=>{seed=Math.random()*1e9|0;world=gen(seed);inv={};order=[];got=new Set();done=new Set();placed=0;won=false;sel=0;kills=0;bossDown=false;foes=[];fx=[];age=0;played=0;shownAge=10;p.hp=p.max;npcs=makeNPCs();hwW=-1;malfoyOut=false;malfoyDown=false;duelWins=0;shooed=0;chill=0;L=0;lessonStart=0;companion=null;vexBeaten=false;creatures=makeCreatures();tamed=new Set();wildSeen=new Set();banished=new Set();fallenStudents=[];battle=null;bolts=[];town=null;villagers=[];coins=0;outfit=null;outfits=new Set();dayT=DAY*.1;lordDown=false;invWins=0;traded=false;invasion=null;shots=[];chests={};house=null;hpts={ember:0,tide:0,stone:0,gale:0,dusk:0};cupWins=0;sleptDorm=false;students=makeStudents();dim='over';realm=null;over=null;overPos=null;wardenDown=false;drakeDown=false;visitedRealm=false;portalCd=0;disasterT=240;pending=null;eruption=0;bombs=[];cooling=[];tsunami=null;survived=false;shake=0;buff={str:0,speed:0,sight:0};gobs=makeGobs();p.mp=p.mpMax;spellIdx=0;food=100;starveT=0;hungryWarned=false;foodShown=-1;ageBase=10;learned=new Set();shieldT=0;flying=false;flew={once:false,high:false,ocean:false};boltHits=0;jamesOut=false;jamesBeaten=false;pots={};seen={desert:false,frost:false,temple:false,icecave:false};lordLives=100;lordLvl=0;lordBackT=0;phantoms=0;spawn();begin();
+$('newB').onclick=()=>{seed=Math.random()*1e9|0;world=gen(seed);inv={};order=[];got=new Set();done=new Set();placed=0;won=false;sel=0;kills=0;bossDown=false;foes=[];fx=[];age=0;played=0;shownAge=10;p.hp=p.max;npcs=makeNPCs();hwW=-1;malfoyOut=false;malfoyDown=false;duelWins=0;shooed=0;chill=0;L=0;lessonStart=0;companion=null;vexBeaten=false;creatures=makeCreatures();tamed=new Set();wildSeen=new Set();banished=new Set();saplings=[];fallenStudents=[];battle=null;bolts=[];town=null;villagers=[];coins=0;outfit=null;outfits=new Set();dayT=DAY*.1;lordDown=false;invWins=0;traded=false;invasion=null;shots=[];chests={};house=null;hpts={ember:0,tide:0,stone:0,gale:0,dusk:0};cupWins=0;sleptDorm=false;students=makeStudents();dim='over';realm=null;over=null;overPos=null;wardenDown=false;drakeDown=false;visitedRealm=false;portalCd=0;disasterT=240;pending=null;eruption=0;bombs=[];cooling=[];tsunami=null;survived=false;shake=0;buff={str:0,speed:0,sight:0};gobs=makeGobs();p.mp=p.mpMax;spellIdx=0;food=100;starveT=0;hungryWarned=false;foodShown=-1;ageBase=10;learned=new Set();shieldT=0;flying=false;flew={once:false,high:false,ocean:false};boltHits=0;jamesOut=false;jamesBeaten=false;pots={};seen={desert:false,frost:false,temple:false,icecave:false};lordLives=100;lordLvl=0;lordBackT=0;phantoms=0;spawn();begin();
   toast('Mountains to the east, ocean to the west. Start by chopping a tree!');save()};
 $('contB').onclick=()=>{load(saved);begin();toast('Welcome back!')};
 </script>
